@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, Leaf, ShieldCheck, UserCheck, Users } from "lucide-react";
+import { AlertTriangle, Leaf } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -93,36 +93,6 @@ export function AuthLanding({ lang, onAuthenticated }: AuthLandingProps) {
               <p className="font-semibold text-emerald-950">{t.natureCallTitle}</p>
               <p className="text-sm text-emerald-800/85">{t.natureCallDesc}</p>
             </div>
-          </div>
-
-          <div className="space-y-3 pt-1">
-            <Card className="border-l-4 border-l-emerald-600 shadow-xs">
-              <CardContent className="pt-4 flex gap-3">
-                <Users className="size-5 text-emerald-700 shrink-0 mt-0.5" />
-                <div>
-                  <p className="font-semibold text-sm">{t.cardCitizenTitle}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">{t.cardCitizenDesc}</p>
-                </div>
-              </CardContent>
-            </Card>
-            <Card className="border-l-4 border-l-blue-600 shadow-xs">
-              <CardContent className="pt-4 flex gap-3">
-                <UserCheck className="size-5 text-blue-700 shrink-0 mt-0.5" />
-                <div>
-                  <p className="font-semibold text-sm">{t.cardCreatorTitle}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">{t.cardCreatorDesc}</p>
-                </div>
-              </CardContent>
-            </Card>
-            <Card className="border-l-4 border-l-amber-600 shadow-xs">
-              <CardContent className="pt-4 flex gap-3">
-                <ShieldCheck className="size-5 text-amber-700 shrink-0 mt-0.5" />
-                <div>
-                  <p className="font-semibold text-sm">{t.cardOfficialTitle}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">{t.cardOfficialDesc}</p>
-                </div>
-              </CardContent>
-            </Card>
           </div>
         </div>
 
