@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, ClipboardList, Clock, Languages, Leaf, LogOut, Sparkles, Sprout, Trash2 } from "lucide-react";
 import { AuthLanding } from "@/components/AuthLanding";
@@ -169,8 +170,17 @@ export function SwachhApp() {
 
   return (
     <div className="relative min-h-screen flex flex-col overflow-x-hidden">
-      {/* Apple Liquid Glass Ambient Animated Nature Backdrop */}
+      {/* Apple Liquid Glass + Scenic Eco Town Animated Backdrop */}
       <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden no-print" aria-hidden="true">
+        <Image
+          src="/images/ashta-eco-bg.jpg"
+          alt=""
+          fill
+          sizes="100vw"
+          priority
+          className="bg-pan-slow object-cover object-bottom opacity-65"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#eef7f0]/80 via-[#eef7f0]/45 to-emerald-50/30" />
         <div className="liquid-blob-a absolute -top-28 -left-24 h-96 w-96 rounded-full bg-emerald-300/35 blur-3xl" />
         <div className="liquid-blob-b absolute top-16 -right-28 h-[28rem] w-[28rem] rounded-full bg-amber-200/35 blur-3xl" />
         <div className="liquid-blob-c absolute -bottom-32 left-1/3 h-[26rem] w-[26rem] rounded-full bg-teal-300/30 blur-3xl" />
@@ -250,23 +260,46 @@ export function SwachhApp() {
           <AuthLanding lang={lang} onAuthenticated={handleAuthenticated} />
         ) : (
           <>
-            <section className="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-800 text-white py-6 sm:py-7 no-print">
-              <div className="mx-auto grid max-w-6xl gap-6 px-4 md:grid-cols-12 items-center">
-                <div className="md:col-span-7 space-y-2 min-w-0">
-                  <Badge className="bg-white/15 text-white hover:bg-white/20 border-white/25 rounded-full">
-                    {t.landingBadge}
-                  </Badge>
+            <section className="relative overflow-hidden bg-emerald-950 text-white py-6 sm:py-7 no-print">
+              <Image
+                src="/images/hero-emerald-banner.jpg"
+                alt=""
+                fill
+                sizes="100vw"
+                priority
+                className="bg-pan-slow pointer-events-none object-cover object-right opacity-70"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-emerald-950/90 via-emerald-900/75 to-teal-900/45" />
+              <div className="relative z-10 mx-auto grid max-w-6xl gap-6 px-4 md:grid-cols-12 items-center">
+                <div className="md:col-span-7 space-y-2 min-w-0 animate-fade-rise">
+                  <div className="flex items-center gap-3">
+                    <div className="mascot-float hidden sm:flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white/95 p-1 shadow-md ring-2 ring-emerald-300/60 overflow-hidden">
+                      <Image
+                        src="/images/swachh-mascot.jpg"
+                        alt="SwachhSetu Ashta Mascot"
+                        width={44}
+                        height={44}
+                        className="size-full object-contain rounded-xl"
+                      />
+                    </div>
+                    <Badge className="bg-white/15 text-white hover:bg-white/20 border-white/25 rounded-full backdrop-blur-sm">
+                      {t.landingBadge}
+                    </Badge>
+                  </div>
                   <h2 className="text-xl font-bold sm:text-3xl tracking-tight">{t.heroHeading}</h2>
                   <p className="text-xs sm:text-sm text-emerald-50/90 leading-relaxed">{t.heroDesc}</p>
                 </div>
-                <div className="md:col-span-5 grid grid-cols-2 gap-3">
+                <div className="md:col-span-5 grid grid-cols-2 gap-3 animate-fade-rise stagger-1">
                   {[
                     { val: summary.total, lbl: t.statTotal, icon: <ClipboardList className="size-4 text-emerald-200" /> },
                     { val: summary.pending + summary.under_review, lbl: t.statPending, icon: <Clock className="size-4 text-amber-200" /> },
                     { val: summary.approved, lbl: t.statApproved, icon: <CheckCircle2 className="size-4 text-sky-200" /> },
                     { val: summary.installed, lbl: t.statInstalled, icon: <Trash2 className="size-4 text-lime-200" /> },
                   ].map((s, i) => (
-                    <div key={i} className="rounded-xl border border-white/20 bg-white/10 p-3 backdrop-blur-sm">
+                    <div
+                      key={i}
+                      className="rounded-xl border border-white/25 bg-white/12 p-3 backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/18"
+                    >
                       <div className="flex items-center justify-between">
                         <div className="text-2xl font-bold">{s.val}</div>
                         {s.icon}

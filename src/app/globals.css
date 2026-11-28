@@ -96,6 +96,35 @@
   }
 }
 
+@keyframes bgPanSlow {
+  0%, 100% {
+    transform: scale(1.03) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.07) translate3d(-1.2%, -0.8%, 0);
+  }
+}
+
+@keyframes mascotFloat {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(-1.5deg);
+  }
+}
+
+@keyframes fadeRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .liquid-blob-a {
   animation: liquidFloatA 16s ease-in-out infinite;
 }
@@ -106,6 +135,47 @@
 
 .liquid-blob-c {
   animation: liquidFloatC 18s ease-in-out infinite;
+}
+
+.bg-pan-slow {
+  animation: bgPanSlow 26s ease-in-out infinite;
+  will-change: transform;
+}
+
+.mascot-float {
+  animation: mascotFloat 4.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-fade-rise {
+  animation: fadeRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.stagger-1 {
+  animation-delay: 60ms;
+}
+
+.stagger-2 {
+  animation-delay: 140ms;
+}
+
+.stagger-3 {
+  animation-delay: 220ms;
+}
+
+.stagger-4 {
+  animation-delay: 300ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid-blob-a,
+  .liquid-blob-b,
+  .liquid-blob-c,
+  .bg-pan-slow,
+  .mascot-float,
+  .animate-fade-rise {
+    animation: none !important;
+  }
 }
 
 .liquid-glass {

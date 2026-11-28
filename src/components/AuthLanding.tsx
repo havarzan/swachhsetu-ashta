@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import {
   AlertTriangle,
@@ -139,12 +140,26 @@ export function AuthLanding({ lang, onAuthenticated }: AuthLandingProps) {
   ];
 
   return (
-    <section className="relative flex flex-1 items-center py-6 sm:py-12">
-      <div className="mx-auto w-full max-w-6xl px-4">
+    <section className="relative flex flex-1 items-center py-6 sm:py-12 overflow-hidden">
+      {/* Subtle floating mascot watermark accent on wide desktop screens */}
+      <div
+        className="pointer-events-none absolute bottom-2 left-6 hidden xl:block opacity-[0.14] mascot-float select-none"
+        aria-hidden="true"
+      >
+        <Image
+          src="/images/swachh-mascot.jpg"
+          alt=""
+          width={210}
+          height={210}
+          className="mix-blend-multiply object-contain"
+        />
+      </div>
+
+      <div className="relative z-10 mx-auto w-full max-w-6xl px-4">
         <div className="grid gap-8 lg:grid-cols-12 items-center">
           {/* Left Showcase Column */}
           <div className="lg:col-span-6 space-y-5 min-w-0">
-            <div className="space-y-3">
+            <div className="space-y-3 animate-fade-rise">
               <Badge className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100/90 px-3 py-1 text-xs font-medium text-emerald-900 border border-emerald-300/80 shadow-2xs">
                 <Sparkles className="size-3.5 text-emerald-700" />
                 {t.landingBadge}
@@ -162,11 +177,21 @@ export function AuthLanding({ lang, onAuthenticated }: AuthLandingProps) {
               </p>
             </div>
 
-            <div className="liquid-card flex items-start gap-4 rounded-2xl p-4">
-              <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-600 to-green-500 text-white shadow-sm">
-                <Leaf className="size-5" />
+            <div className="liquid-card animate-fade-rise stagger-1 flex items-center gap-4 rounded-2xl p-4">
+              <div className="mascot-float relative flex size-20 sm:size-22 shrink-0 items-center justify-center rounded-2xl bg-white/95 p-1.5 shadow-sm ring-2 ring-emerald-200/80 overflow-hidden">
+                <Image
+                  src="/images/swachh-mascot.jpg"
+                  alt="SwachhSetu Ashta Cleanliness Mascot"
+                  width={88}
+                  height={88}
+                  priority
+                  className="size-full object-contain rounded-xl"
+                />
+                <span className="absolute bottom-1 right-1 flex size-5 items-center justify-center rounded-full bg-emerald-600 text-white shadow-xs">
+                  <Leaf className="size-3" />
+                </span>
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="font-semibold text-emerald-950">{t.natureCallTitle}</p>
                 <p className="text-sm text-emerald-900/75 mt-0.5 leading-snug">
                   {t.natureCallDesc}
@@ -174,22 +199,22 @@ export function AuthLanding({ lang, onAuthenticated }: AuthLandingProps) {
               </div>
             </div>
 
-            <div className="liquid-glass rounded-2xl p-4 space-y-4">
+            <div className="liquid-glass animate-fade-rise stagger-2 rounded-2xl p-4 space-y-4">
               <div className="grid grid-cols-3 gap-2 text-center items-stretch">
-                <div className="flex flex-col items-center justify-center rounded-xl bg-emerald-50/85 border border-emerald-100 px-2 py-2.5 min-h-[68px]">
-                  <MapPin className="size-4 text-emerald-700 mb-1 shrink-0" />
+                <div className="group flex flex-col items-center justify-center rounded-xl bg-emerald-50/85 border border-emerald-100 px-2 py-2.5 min-h-[68px] transition-all duration-300 hover:-translate-y-1 hover:shadow-sm hover:bg-emerald-50">
+                  <MapPin className="size-4 text-emerald-700 mb-1 shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6" />
                   <p className="text-[11px] sm:text-xs font-semibold text-emerald-950 leading-tight">
                     {t.stepPin}
                   </p>
                 </div>
-                <div className="flex flex-col items-center justify-center rounded-xl bg-amber-50/85 border border-amber-100 px-2 py-2.5 min-h-[68px]">
-                  <ThumbsUp className="size-4 text-amber-700 mb-1 shrink-0" />
+                <div className="group flex flex-col items-center justify-center rounded-xl bg-amber-50/85 border border-amber-100 px-2 py-2.5 min-h-[68px] transition-all duration-300 hover:-translate-y-1 hover:shadow-sm hover:bg-amber-50">
+                  <ThumbsUp className="size-4 text-amber-700 mb-1 shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6" />
                   <p className="text-[11px] sm:text-xs font-semibold text-amber-950 leading-tight">
                     {t.stepVote}
                   </p>
                 </div>
-                <div className="flex flex-col items-center justify-center rounded-xl bg-teal-50/85 border border-teal-100 px-2 py-2.5 min-h-[68px]">
-                  <CheckCircle2 className="size-4 text-teal-700 mb-1 shrink-0" />
+                <div className="group flex flex-col items-center justify-center rounded-xl bg-teal-50/85 border border-teal-100 px-2 py-2.5 min-h-[68px] transition-all duration-300 hover:-translate-y-1 hover:shadow-sm hover:bg-teal-50">
+                  <CheckCircle2 className="size-4 text-teal-700 mb-1 shrink-0 transition-transform duration-300 group-hover:scale-110" />
                   <p className="text-[11px] sm:text-xs font-semibold text-teal-950 leading-tight">
                     {t.stepInstall}
                   </p>
@@ -216,7 +241,7 @@ export function AuthLanding({ lang, onAuthenticated }: AuthLandingProps) {
           </div>
 
           {/* Right Auth Card */}
-          <div className="lg:col-span-6 min-w-0">
+          <div className="lg:col-span-6 min-w-0 animate-fade-rise stagger-3">
             <Card className="liquid-glass rounded-3xl border-white/80">
               <CardHeader className="pb-4">
                 <CardTitle className="text-xl font-bold text-emerald-950">{t.authTitle}</CardTitle>
