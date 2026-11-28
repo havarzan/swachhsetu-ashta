@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Crosshair, ExternalLink, MapPin, Search } from "lucide-react";
+import { AshtaMap } from "@/components/AshtaMap";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -77,7 +78,7 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
   const [lat, setLat] = useState(ASHTA_CENTER.lat);
   const [lng, setLng] = useState(ASHTA_CENTER.lng);
 
-  const [mapMode, setMapMode] = useState<"m" | "k">("m");
+  const [mapStyle, setMapStyle] = useState<"street" | "satellite">("street");
   const [nudgeStep, setNudgeStep] = useState("0.001");
   const [mapLink, setMapLink] = useState("");
   const [linkMsg, setLinkMsg] = useState("");
@@ -118,7 +119,7 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
         setLng(Number(pos.coords.longitude.toFixed(6)));
         setLinkMsg("Pin updated from your GPS location.");
       },
-      () => setLinkMsg("Could not read GPS. Use the arrow pad or paste a Maps link.")
+      () => setLinkMsg("Could not read GPS. Tap directly on the map or paste a Maps link.")
     );
   };
 
@@ -179,13 +180,12 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
     }
   };
 
-  const embedUrl = `https://maps.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}&z=16&t=${mapMode}&output=embed`;
   const gMapsUrl = `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`;
   const aMapsUrl = `https://maps.apple.com/?ll=${lat.toFixed(6)},${lng.toFixed(6)}&q=Ashta+Dump+Site`;
 
   return (
     <div className="grid gap-5 lg:grid-cols-12 items-start">
-      <Card className="lg:col-span-6">
+      <Card className="lg:col-span-6 liquid-glass rounded-2xl">
         <CardHeader>
           <CardTitle>{t.formTitle}</CardTitle>
           <CardDescription>{t.formHint}</CardDescription>
@@ -195,22 +195,22 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1">
                 <Label>{t.labelName}</Label>
-                <Input required minLength={2} value={citizenName} onChange={(e) => setCitizenName(e.target.value)} />
+                <Input required minLength={2} className="bg-white/80" value={citizenName} onChange={(e) => setCitizenName(e.target.value)} />
               </div>
               <div className="space-y-1">
                 <Label>{t.labelPhone}</Label>
-                <Input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="10-digit number" />
+                <Input type="tel" className="bg-white/80" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="10-digit number" />
               </div>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1">
                 <Label>{t.labelLocality}</Label>
-                <Input required minLength={2} value={locality} onChange={(e) => setLocality(e.target.value)} placeholder="e.g. Bus Stand, Kannod Road" />
+                <Input required minLength={2} className="bg-white/80" value={locality} onChange={(e) => setLocality(e.target.value)} placeholder="e.g. Bus Stand, Kannod Road" />
               </div>
               <div className="space-y-1">
                 <Label>{t.labelLandmark}</Label>
-                <Input required minLength={3} value={landmark} onChange={(e) => setLandmark(e.target.value)} placeholder="e.g. Near Sabzi Mandi Gate" />
+                <Input required minLength={3} className="bg-white/80" value={landmark} onChange={(e) => setLandmark(e.target.value)} placeholder="e.g. Near Sabzi Mandi Gate" />
               </div>
             </div>
 
@@ -218,7 +218,7 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
               <div className="space-y-1">
                 <Label>{t.labelIssue}</Label>
                 <Select value={issueType} onValueChange={(v) => v && setIssueType(v as IssueType)}>
-                  <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="w-full bg-white/80"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="open_dump">{t.issueOpenDump}</SelectItem>
                     <SelectItem value="no_dustbin">{t.issueNoBin}</SelectItem>
@@ -230,7 +230,7 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
               <div className="space-y-1">
                 <Label>{t.labelBinType}</Label>
                 <Select value={dustbinType} onValueChange={(v) => v && setDustbinType(v as BinType)}>
-                  <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="w-full bg-white/80"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="community_large">{t.binCommunity}</SelectItem>
                     <SelectItem value="twin_bin">{t.binTwin}</SelectItem>
@@ -245,7 +245,7 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
               <div className="space-y-1">
                 <Label>{t.labelSeverity}</Label>
                 <Select value={severity} onValueChange={(v) => v && setSeverity(v as SeverityLevel)}>
-                  <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="w-full bg-white/80"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="high">{t.sevHigh}</SelectItem>
                     <SelectItem value="medium">{t.sevMedium}</SelectItem>
@@ -258,6 +258,7 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
                 <Input
                   type="file"
                   accept="image/*"
+                  className="bg-white/80"
                   onChange={async (e) => {
                     const file = e.target.files?.[0];
                     if (file) setPhotoData(await compressImage(file));
@@ -269,7 +270,7 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
             {photoData && (
               <div className="flex items-center gap-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={photoData} alt="Preview" className="h-16 w-24 rounded-md object-cover border" />
+                <img src={photoData} alt="Preview" className="h-16 w-24 rounded-lg object-cover border" />
                 <Button type="button" size="sm" variant="outline" onClick={() => setPhotoData("")}>
                   Remove
                 </Button>
@@ -282,13 +283,14 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
                 rows={3}
                 required
                 minLength={8}
+                className="bg-white/80"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Describe trash accumulation, stray cattle hazard, or footfall..."
               />
             </div>
 
-            <div className="flex flex-wrap items-end justify-between gap-2 rounded-lg border border-dashed bg-muted/40 p-3">
+            <div className="flex flex-wrap items-end justify-between gap-2 rounded-xl border border-emerald-200/70 bg-white/60 p-3">
               <div className="space-y-1">
                 <Label className="text-xs">{t.labelLocation}</Label>
                 <div className="flex gap-2">
@@ -308,7 +310,7 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
                   />
                 </div>
               </div>
-              <Button type="button" variant="outline" size="sm" onClick={useGps}>
+              <Button type="button" variant="outline" size="sm" className="bg-white" onClick={useGps}>
                 <MapPin className="size-4 mr-1" /> {t.btnGps}
               </Button>
             </div>
@@ -324,7 +326,7 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
               </Alert>
             )}
 
-            <Button type="submit" className="w-full" disabled={submitting}>
+            <Button type="submit" className="liquid-btn-shimmer w-full rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 text-white" disabled={submitting}>
               {submitting ? "Submitting..." : t.btnSubmit}
             </Button>
           </form>
@@ -332,40 +334,45 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
       </Card>
 
       <div className="lg:col-span-6 space-y-5">
-        <Card>
+        <Card className="liquid-glass rounded-2xl">
           <CardHeader>
             <CardTitle>{t.pinMapTitle}</CardTitle>
             <CardDescription>{t.pinMapHint}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex gap-1.5">
-                <Button size="sm" variant={mapMode === "m" ? "default" : "outline"} onClick={() => setMapMode("m")}>
-                  {t.mapGoogleRoad}
+              <div className="flex gap-1.5 rounded-xl bg-white/70 p-1 border border-white/80">
+                <Button size="sm" variant={mapStyle === "street" ? "default" : "ghost"} onClick={() => setMapStyle("street")}>
+                  {t.mapStreet}
                 </Button>
-                <Button size="sm" variant={mapMode === "k" ? "default" : "outline"} onClick={() => setMapMode("k")}>
-                  {t.mapGoogleSat}
+                <Button size="sm" variant={mapStyle === "satellite" ? "default" : "ghost"} onClick={() => setMapStyle("satellite")}>
+                  {t.mapSat}
                 </Button>
               </div>
               <div className="flex gap-1.5">
-                <a href={gMapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium hover:bg-muted">
+                <a href={gMapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-lg border bg-white/80 px-2.5 py-1 text-xs font-medium hover:bg-white">
                   {t.openGoogle} <ExternalLink className="size-3" />
                 </a>
-                <a href={aMapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium hover:bg-muted">
+                <a href={aMapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-lg border bg-white/80 px-2.5 py-1 text-xs font-medium hover:bg-white">
                   {t.openApple} <ExternalLink className="size-3" />
                 </a>
               </div>
             </div>
 
-            <iframe
-              src={embedUrl}
-              title="Google Maps Ashta Pin Picker"
-              className="h-72 w-full rounded-lg border"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
+            <AshtaMap
+              mode="picker"
+              mapStyle={mapStyle}
+              heightClass="h-72"
+              lat={lat}
+              lng={lng}
+              onPickLocation={(newLat, newLng) => {
+                setLat(newLat);
+                setLng(newLng);
+                setLinkMsg(`Pin dropped at ${newLat}, ${newLng}`);
+              }}
             />
 
-            <div className="rounded-lg border bg-muted/40 p-3 space-y-3">
+            <div className="rounded-xl border border-white/80 bg-white/60 p-3 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-semibold">{t.movePinTitle}</span>
                 <Select value={nudgeStep} onValueChange={(v) => v && setNudgeStep(v)}>
@@ -381,17 +388,18 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
               <div className="grid gap-3 sm:grid-cols-[auto_1fr] items-center">
                 <div className="grid grid-cols-3 gap-1 w-32">
                   <span />
-                  <Button type="button" size="sm" variant="outline" onClick={() => nudge(1, 0)} title="North">
+                  <Button type="button" size="sm" variant="outline" className="bg-white" onClick={() => nudge(1, 0)} title="North">
                     <ArrowUp className="size-3.5" />
                   </Button>
                   <span />
-                  <Button type="button" size="sm" variant="outline" onClick={() => nudge(0, -1)} title="West">
+                  <Button type="button" size="sm" variant="outline" className="bg-white" onClick={() => nudge(0, -1)} title="West">
                     <ArrowLeft className="size-3.5" />
                   </Button>
                   <Button
                     type="button"
                     size="sm"
                     variant="outline"
+                    className="bg-white"
                     onClick={() => {
                       setLat(ASHTA_CENTER.lat);
                       setLng(ASHTA_CENTER.lng);
@@ -400,11 +408,11 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
                   >
                     <Crosshair className="size-3.5" />
                   </Button>
-                  <Button type="button" size="sm" variant="outline" onClick={() => nudge(0, 1)} title="East">
+                  <Button type="button" size="sm" variant="outline" className="bg-white" onClick={() => nudge(0, 1)} title="East">
                     <ArrowRight className="size-3.5" />
                   </Button>
                   <span />
-                  <Button type="button" size="sm" variant="outline" onClick={() => nudge(-1, 0)} title="South">
+                  <Button type="button" size="sm" variant="outline" className="bg-white" onClick={() => nudge(-1, 0)} title="South">
                     <ArrowDown className="size-3.5" />
                   </Button>
                   <span />
@@ -430,14 +438,14 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="liquid-glass rounded-2xl">
           <CardHeader>
             <CardTitle>{t.trackTitle}</CardTitle>
             <CardDescription>{t.trackHint}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             <form onSubmit={handleTrack} className="flex gap-2">
-              <Input value={trackCode} onChange={(e) => setTrackCode(e.target.value)} placeholder="ASHTA-2026-1001" required />
+              <Input className="bg-white/85" value={trackCode} onChange={(e) => setTrackCode(e.target.value)} placeholder="ASHTA-2026-1001" required />
               <Button type="submit" variant="secondary">
                 <Search className="size-4 mr-1" /> {t.btnTrack}
               </Button>
@@ -450,7 +458,7 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
             )}
 
             {tracked && (
-              <div className="rounded-lg border bg-muted/30 p-3 space-y-2">
+              <div className="rounded-xl border bg-white/75 p-3 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-sm">{tracked.tracking_code}</span>
                   <Badge>{tracked.status}</Badge>

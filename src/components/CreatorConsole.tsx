@@ -112,7 +112,7 @@ export function CreatorConsole({
   return (
     <div className="space-y-5">
       <div className="grid gap-5 lg:grid-cols-2 items-start">
-        <Card>
+        <Card className="liquid-glass rounded-2xl">
           <CardHeader>
             <CardTitle>{t.addTeamTitle}</CardTitle>
             <CardDescription>{t.addTeamHint}</CardDescription>
@@ -156,7 +156,7 @@ export function CreatorConsole({
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="liquid-glass rounded-2xl">
           <CardHeader>
             <CardTitle>{t.usersListTitle}</CardTitle>
           </CardHeader>
@@ -196,7 +196,7 @@ export function CreatorConsole({
         </Card>
       </div>
 
-      <Card>
+      <Card className="liquid-glass rounded-2xl">
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle>{t.moderationTitle}</CardTitle>

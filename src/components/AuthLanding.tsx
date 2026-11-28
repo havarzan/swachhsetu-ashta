@@ -151,7 +151,7 @@ export function AuthLanding({ lang, onAuthenticated }: AuthLandingProps) {
             </div>
 
             {/* Eco Highlight Glass Card */}
-            <div className="flex items-start gap-4 rounded-2xl border border-emerald-200/80 bg-white/75 backdrop-blur-md p-4 shadow-sm">
+            <div className="liquid-card flex items-start gap-4 rounded-2xl p-4">
               <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-600 to-green-500 text-white shadow-sm">
                 <Leaf className="size-5" />
               </div>
@@ -164,7 +164,7 @@ export function AuthLanding({ lang, onAuthenticated }: AuthLandingProps) {
             </div>
 
             {/* 3-Step Visual Workflow + Live Civic Pulse */}
-            <div className="rounded-2xl border border-emerald-200/70 bg-white/70 backdrop-blur-md p-4 shadow-xs space-y-4">
+            <div className="liquid-glass rounded-2xl p-4 space-y-4">
               <div className="grid grid-cols-3 gap-2 text-center">
                 <div className="rounded-xl bg-emerald-50/80 border border-emerald-100 px-2 py-2.5">
                   <MapPin className="size-4 text-emerald-700 mx-auto mb-1" />
@@ -201,7 +201,7 @@ export function AuthLanding({ lang, onAuthenticated }: AuthLandingProps) {
 
           {/* Right Auth Card */}
           <div className="lg:col-span-6">
-            <Card className="rounded-2xl border border-emerald-200/80 bg-white/95 backdrop-blur-md shadow-xl shadow-emerald-950/5">
+            <Card className="liquid-glass rounded-3xl border-white/80">
               <CardHeader className="pb-4">
                 <CardTitle className="text-xl font-bold text-emerald-950">{t.authTitle}</CardTitle>
                 <CardDescription className="text-sm">
@@ -355,7 +355,7 @@ export function AuthLanding({ lang, onAuthenticated }: AuthLandingProps) {
 
                   <Button
                     type="submit"
-                    className="h-10 w-full rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-800 hover:to-teal-800 text-white font-semibold shadow-md shadow-emerald-900/15 cursor-pointer"
+                    className="liquid-btn-shimmer h-10 w-full rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-800 hover:to-teal-800 text-white font-semibold shadow-md shadow-emerald-900/15 cursor-pointer"
                     disabled={busy}
                   >
                     <span>{busy ? "Please wait..." : ctaLabel}</span>

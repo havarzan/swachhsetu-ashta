@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "maplibre-gl/dist/maplibre-gl.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -33,25 +34,25 @@
 }
 
 :root {
-  --background: #f2f8f3;
-  --foreground: #132a1d;
-  --card: #ffffff;
-  --card-foreground: #132a1d;
-  --popover: #ffffff;
-  --popover-foreground: #132a1d;
+  --background: #eef6f0;
+  --foreground: #0f291c;
+  --card: rgba(255, 255, 255, 0.72);
+  --card-foreground: #0f291c;
+  --popover: rgba(255, 255, 255, 0.92);
+  --popover-foreground: #0f291c;
   --primary: #15803d;
   --primary-foreground: #ffffff;
-  --secondary: #fef9c3;
-  --secondary-foreground: #713f12;
-  --muted: #eaf3ec;
-  --muted-foreground: #4b6556;
+  --secondary: #fef3c7;
+  --secondary-foreground: #78350f;
+  --muted: rgba(226, 242, 231, 0.7);
+  --muted-foreground: #3f5e4d;
   --accent: #dcfce7;
   --accent-foreground: #14532d;
   --destructive: #dc2626;
-  --border: #d5e6d9;
-  --input: #cfe2d4;
+  --border: rgba(255, 255, 255, 0.7);
+  --input: rgba(20, 83, 45, 0.16);
   --ring: #16a34a;
-  --radius: 0.75rem;
+  --radius: 0.9rem;
 }
 
 @layer base {
@@ -60,17 +61,131 @@
   }
   body {
     @apply bg-background text-foreground;
-    background-image:
-      linear-gradient(to right, rgba(21, 128, 61, 0.035) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(21, 128, 61, 0.035) 1px, transparent 1px),
-      radial-gradient(circle at 8% 12%, rgba(34, 197, 94, 0.14), transparent 34%),
-      radial-gradient(circle at 92% 18%, rgba(234, 179, 8, 0.12), transparent 30%),
-      radial-gradient(circle at 75% 88%, rgba(13, 148, 136, 0.1), transparent 36%);
-    background-size: 36px 36px, 36px 36px, 100% 100%, 100% 100%, 100% 100%;
+    background-color: #ecf5ee;
   }
   html {
     @apply font-sans;
   }
+}
+
+/* Apple-inspired Liquid Glass + Eco-Civic Ambient Animation */
+@keyframes liquidFloatA {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(38px, -26px, 0) scale(1.08);
+  }
+}
+
+@keyframes liquidFloatB {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-42px, 30px, 0) scale(1.1);
+  }
+}
+
+@keyframes liquidFloatC {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(24px, 34px, 0) scale(0.95);
+  }
+}
+
+.liquid-blob-a {
+  animation: liquidFloatA 16s ease-in-out infinite;
+}
+
+.liquid-blob-b {
+  animation: liquidFloatB 20s ease-in-out infinite;
+}
+
+.liquid-blob-c {
+  animation: liquidFloatC 18s ease-in-out infinite;
+}
+
+.liquid-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 255, 255, 0.56) 100%
+  );
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(21, 128, 61, 0.06),
+    0 12px 34px -10px rgba(15, 65, 38, 0.14);
+}
+
+.liquid-glass-nav {
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow: 0 4px 24px -8px rgba(15, 65, 38, 0.1);
+}
+
+.liquid-card {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.82) 0%,
+    rgba(255, 255, 255, 0.62) 100%
+  );
+  backdrop-filter: blur(18px) saturate(175%);
+  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 10px 28px -10px rgba(15, 65, 38, 0.12);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
+}
+
+.liquid-card:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 16px 36px -12px rgba(15, 65, 38, 0.18);
+}
+
+.liquid-btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.liquid-btn-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.65s ease;
+}
+
+.liquid-btn-shimmer:hover::after {
+  transform: translateX(120%);
+}
+
+/* MapLibre popup glass styling */
+.maplibregl-popup-content {
+  border-radius: 14px !important;
+  padding: 12px 14px !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(21, 128, 61, 0.2) !important;
+  box-shadow: 0 12px 28px rgba(15, 65, 38, 0.18) !important;
+  font-family: var(--font-sans), system-ui, sans-serif !important;
+  color: #0f291c !important;
 }
 
 @media print {

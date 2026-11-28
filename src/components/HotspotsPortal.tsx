@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ExternalLink, MapPin, ThumbsUp } from "lucide-react";
+import { Flame, MapPin, ThumbsUp } from "lucide-react";
+import { AshtaMap } from "@/components/AshtaMap";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,8 +10,6 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TRANSLATIONS, type Lang } from "@/lib/i18n";
 import type { DustbinRequest } from "@/lib/types";
-
-const ASHTA_CENTER = { lat: 23.0218, lng: 76.7219 };
 
 interface HotspotsPortalProps {
   lang: Lang;
@@ -34,18 +33,10 @@ export function HotspotsPortal({
   onRefresh,
 }: HotspotsPortalProps) {
   const t = TRANSLATIONS[lang];
-  const [mapMode, setMapMode] = useState<"m" | "k">("m");
+  const [mapStyle, setMapStyle] = useState<"street" | "satellite">("street");
+  const [showHeatmap, setShowHeatmap] = useState(true);
   const [focused, setFocused] = useState<DustbinRequest | null>(null);
   const [votingId, setVotingId] = useState<number | null>(null);
-
-  const activePin = focused || requests[0] || null;
-  const lat = activePin ? activePin.latitude : ASHTA_CENTER.lat;
-  const lng = activePin ? activePin.longitude : ASHTA_CENTER.lng;
-  const label = activePin ? `${activePin.tracking_code} — ${activePin.locality}` : "Ashta, MP";
-
-  const embedUrl = `https://maps.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}&z=${activePin ? 16 : 14}&t=${mapMode}&output=embed`;
-  const gUrl = `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`;
-  const aUrl = `https://maps.apple.com/?ll=${lat.toFixed(6)},${lng.toFixed(6)}&q=${encodeURIComponent(label)}`;
 
   const handleVote = async (id: number) => {
     setVotingId(id);
@@ -70,7 +61,7 @@ export function HotspotsPortal({
 
   return (
     <div className="space-y-5">
-      <Card>
+      <Card className="liquid-glass rounded-2xl">
         <CardHeader className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div>
             <CardTitle>{t.hotspotTitle}</CardTitle>
@@ -78,7 +69,7 @@ export function HotspotsPortal({
           </div>
           <div className="flex flex-wrap gap-2">
             <Select value={statusFilter || "all"} onValueChange={(v) => onStatusChange(v === "all" || !v ? "" : v)}>
-              <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="w-44 bg-white/85"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">{t.allStatuses}</SelectItem>
                 <SelectItem value="pending">{t.stPending}</SelectItem>
@@ -90,7 +81,7 @@ export function HotspotsPortal({
             </Select>
             <Input
               type="search"
-              className="w-56"
+              className="w-56 bg-white/85"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search area, landmark or ID..."
@@ -101,36 +92,54 @@ export function HotspotsPortal({
         <CardContent className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
-              <Button size="sm" variant={mapMode === "m" ? "default" : "outline"} onClick={() => setMapMode("m")}>
-                {t.mapGoogleRoad}
+              <div className="flex gap-1 rounded-xl bg-white/70 p-1 border border-white/80">
+                <Button size="sm" variant={mapStyle === "street" ? "default" : "ghost"} onClick={() => setMapStyle("street")}>
+                  {t.mapStreet}
+                </Button>
+                <Button size="sm" variant={mapStyle === "satellite" ? "default" : "ghost"} onClick={() => setMapStyle("satellite")}>
+                  {t.mapSat}
+                </Button>
+              </div>
+              <Button
+                size="sm"
+                variant={showHeatmap ? "destructive" : "outline"}
+                className={showHeatmap ? "" : "bg-white/80"}
+                onClick={() => setShowHeatmap((s) => !s)}
+              >
+                <Flame className="size-3.5 mr-1" />
+                {showHeatmap ? t.heatmapOn : t.heatmapOff}
               </Button>
-              <Button size="sm" variant={mapMode === "k" ? "default" : "outline"} onClick={() => setMapMode("k")}>
-                {t.mapGoogleSat}
-              </Button>
-              <span className="text-xs text-muted-foreground">{label}</span>
             </div>
-            <div className="flex gap-1.5">
-              <a href={gUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium hover:bg-muted">
-                {t.openGoogle} <ExternalLink className="size-3" />
-              </a>
-              <a href={aUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium hover:bg-muted">
-                {t.openApple} <ExternalLink className="size-3" />
-              </a>
+
+            <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-emerald-950/80">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="size-2.5 rounded-full bg-red-500" /> {t.stPending}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="size-2.5 rounded-full bg-amber-500" /> {t.stReview}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="size-2.5 rounded-full bg-blue-500" /> {t.stApproved}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="size-2.5 rounded-full bg-green-600" /> {t.stInstalled}
+              </span>
             </div>
           </div>
 
-          <iframe
-            src={embedUrl}
-            title="Ashta Hotspots Google Map"
-            className="h-96 w-full rounded-lg border"
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
+          <AshtaMap
+            mode="hotspots"
+            mapStyle={mapStyle}
+            heightClass="h-[420px]"
+            requests={requests}
+            showHeatmap={showHeatmap}
+            focusedRequest={focused}
           />
         </CardContent>
       </Card>
 
       {requests.length === 0 ? (
-        <Card>
+        <Card className="liquid-glass rounded-2xl">
           <CardContent className="py-8 text-center text-sm text-muted-foreground">
             No dustbin requests submitted yet.
           </CardContent>
@@ -138,7 +147,7 @@ export function HotspotsPortal({
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {requests.map((item) => (
-            <Card key={item.id} className="flex flex-col">
+            <Card key={item.id} className="liquid-card rounded-2xl flex flex-col">
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold text-sm">{item.tracking_code}</span>
@@ -151,17 +160,17 @@ export function HotspotsPortal({
                 <p>{item.description}</p>
                 {item.photo_data && (
                   /* eslint-disable-next-line @next/next/no-img-element */
-                  <img src={item.photo_data} alt="Dump site" className="h-36 w-full rounded-md object-cover border" />
+                  <img src={item.photo_data} alt="Dump site" className="h-36 w-full rounded-xl object-cover border" />
                 )}
                 <div className="flex flex-wrap gap-1.5">
-                  <Button size="sm" variant="outline" onClick={() => setFocused(item)}>
+                  <Button size="sm" variant="outline" className="bg-white/80" onClick={() => setFocused(item)}>
                     <MapPin className="size-3.5 mr-1" /> {t.viewOnMapBtn}
                   </Button>
                   <a
                     href={`https://www.google.com/maps?q=${item.latitude},${item.longitude}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs hover:bg-muted"
+                    className="inline-flex items-center gap-1 rounded-lg border bg-white/80 px-2 py-1 text-xs hover:bg-white"
                   >
                     Google Maps ↗
                   </a>
@@ -169,7 +178,7 @@ export function HotspotsPortal({
                     href={`https://maps.apple.com/?ll=${item.latitude},${item.longitude}&q=${encodeURIComponent(item.landmark)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs hover:bg-muted"
+                    className="inline-flex items-center gap-1 rounded-lg border bg-white/80 px-2 py-1 text-xs hover:bg-white"
                   >
                     Apple Maps ↗
                   </a>
@@ -186,6 +195,7 @@ export function HotspotsPortal({
                   <Button
                     size="sm"
                     variant="outline"
+                    className="bg-white/85"
                     disabled={votingId === item.id}
                     onClick={() => handleVote(item.id)}
                   >

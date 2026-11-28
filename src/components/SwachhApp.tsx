@@ -168,9 +168,16 @@ export function SwachhApp() {
       : "Citizen";
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="relative min-h-screen flex flex-col overflow-x-hidden">
+      {/* Apple Liquid Glass Ambient Animated Nature Backdrop */}
+      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden no-print" aria-hidden="true">
+        <div className="liquid-blob-a absolute -top-28 -left-24 h-96 w-96 rounded-full bg-emerald-300/35 blur-3xl" />
+        <div className="liquid-blob-b absolute top-16 -right-28 h-[28rem] w-[28rem] rounded-full bg-amber-200/35 blur-3xl" />
+        <div className="liquid-blob-c absolute -bottom-32 left-1/3 h-[26rem] w-[26rem] rounded-full bg-teal-300/30 blur-3xl" />
+      </div>
+
       {/* Top Navbar */}
-      <header className="sticky top-0 z-40 border-b border-emerald-200/70 bg-white/85 backdrop-blur-md no-print">
+      <header className="sticky top-0 z-40 liquid-glass-nav no-print">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
             <div className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-700 to-teal-600 text-white shadow-sm">
@@ -201,7 +208,7 @@ export function SwachhApp() {
       </header>
 
       {/* Nature & Cleanliness Slogan Ribbon */}
-      <section className="border-b border-emerald-200/70 bg-gradient-to-r from-amber-50/90 via-emerald-50/95 to-lime-50/90 py-2 no-print">
+      <section className="border-b border-white/60 bg-gradient-to-r from-amber-50/75 via-emerald-50/75 to-lime-50/75 backdrop-blur-md py-2 no-print">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4">
           <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-emerald-950">
             <Sprout className="size-4 text-emerald-700 shrink-0" />
@@ -261,7 +268,7 @@ export function SwachhApp() {
 
             <div className="mx-auto max-w-6xl px-4 py-6">
               <Tabs value={activeTab} onValueChange={(v) => setActiveTab(String(v))}>
-                <TabsList className="mb-5 flex flex-wrap h-auto gap-1 bg-emerald-100/70 p-1 no-print">
+                <TabsList className="mb-5 flex flex-wrap h-auto gap-1.5 rounded-2xl liquid-glass p-1.5 no-print">
                   {(user.role === "citizen" || user.role === "creator") && (
                     <TabsTrigger value="citizen">{t.tabCitizen}</TabsTrigger>
                   )}

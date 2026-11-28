@@ -65,7 +65,7 @@ export function OfficialPortal({
         <AlertDescription>{t.govNoticeBody}</AlertDescription>
       </Alert>
 
-      <Card>
+      <Card className="liquid-glass rounded-2xl">
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle>{t.adminPanelTitle}</CardTitle>
