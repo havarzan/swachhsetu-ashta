@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Languages, Leaf, LogOut, Sprout } from "lucide-react";
+import { CheckCircle2, ClipboardList, Clock, Languages, Leaf, LogOut, Sparkles, Sprout, Trash2 } from "lucide-react";
 import { AuthLanding } from "@/components/AuthLanding";
 import { CitizenPortal } from "@/components/CitizenPortal";
 import { CreatorConsole } from "@/components/CreatorConsole";
@@ -170,14 +170,14 @@ export function SwachhApp() {
   return (
     <div className="min-h-screen flex flex-col">
       {/* Top Navbar */}
-      <header className="sticky top-0 z-40 border-b bg-white/95 backdrop-blur-sm no-print">
+      <header className="sticky top-0 z-40 border-b border-emerald-200/70 bg-white/85 backdrop-blur-md no-print">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
-            <div className="flex size-11 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-700 to-green-500 text-white shadow-xs">
-              <Leaf className="size-6" />
+            <div className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-700 to-teal-600 text-white shadow-sm">
+              <Leaf className="size-5" />
             </div>
             <div>
-              <h1 className="text-lg font-bold leading-tight text-emerald-950">{t.appTitle}</h1>
+              <h1 className="text-base sm:text-lg font-bold leading-tight text-emerald-950">{t.appTitle}</h1>
               <p className="text-xs text-muted-foreground">{t.appSubtitle}</p>
             </div>
           </div>
@@ -185,15 +185,15 @@ export function SwachhApp() {
           <div className="flex flex-wrap items-center gap-2">
             {user && (
               <>
-                <Badge variant="secondary" className="bg-emerald-100 text-emerald-900 border border-emerald-200 px-3 py-1">
-                  {user.full_name} ({roleLabel})
+                <Badge variant="secondary" className="bg-emerald-100/90 text-emerald-900 border border-emerald-200 px-3 py-1 rounded-full">
+                  {user.full_name} · {roleLabel}
                 </Badge>
-                <Button variant="outline" size="sm" onClick={handleLogout}>
+                <Button variant="outline" size="sm" className="rounded-lg" onClick={handleLogout}>
                   <LogOut className="size-3.5 mr-1" /> {t.btnLogout}
                 </Button>
               </>
             )}
-            <Button variant="outline" size="sm" onClick={() => setLang((l) => (l === "en" ? "hi" : "en"))}>
+            <Button variant="outline" size="sm" className="rounded-lg bg-white/80" onClick={() => setLang((l) => (l === "en" ? "hi" : "en"))}>
               <Languages className="size-3.5 mr-1" /> हिन्दी / EN
             </Button>
           </div>
@@ -201,9 +201,9 @@ export function SwachhApp() {
       </header>
 
       {/* Nature & Cleanliness Slogan Ribbon */}
-      <section className="border-b border-emerald-200 bg-gradient-to-r from-amber-50 via-emerald-50 to-lime-50 py-2 no-print">
+      <section className="border-b border-emerald-200/70 bg-gradient-to-r from-amber-50/90 via-emerald-50/95 to-lime-50/90 py-2 no-print">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4">
-          <div className="flex items-center gap-2 text-sm font-semibold text-emerald-950">
+          <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-emerald-950">
             <Sprout className="size-4 text-emerald-700 shrink-0" />
             <span>
               {lang === "hi" ? currentSlogan.hi : `${currentSlogan.hi}  |  ${currentSlogan.en}`}
@@ -212,18 +212,21 @@ export function SwachhApp() {
           <Button
             size="sm"
             variant="outline"
-            className="h-7 bg-white/80 text-xs"
+            className="h-7 rounded-full bg-white/85 px-3 text-xs hover:bg-white"
             onClick={() => setSloganIdx((i) => (i + 1) % SLOGANS.length)}
           >
+            <Sparkles className="size-3 mr-1 text-emerald-700" />
             {t.btnNextSlogan}
           </Button>
         </div>
       </section>
 
       {/* Main Content */}
-      <main className="flex-1">
+      <main className="flex-1 flex flex-col">
         {!ready ? (
-          <div className="p-12 text-center text-sm text-muted-foreground">Loading SwachhSetu Ashta...</div>
+          <div className="flex-1 grid place-items-center p-12 text-sm text-muted-foreground">
+            Loading SwachhSetu Ashta...
+          </div>
         ) : !user ? (
           <AuthLanding lang={lang} onAuthenticated={handleAuthenticated} />
         ) : (
@@ -231,22 +234,25 @@ export function SwachhApp() {
             <section className="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-800 text-white py-7 no-print">
               <div className="mx-auto grid max-w-6xl gap-6 px-4 md:grid-cols-12 items-center">
                 <div className="md:col-span-7 space-y-2">
-                  <Badge className="bg-white/15 text-white hover:bg-white/20 border-white/25">
+                  <Badge className="bg-white/15 text-white hover:bg-white/20 border-white/25 rounded-full">
                     {t.landingBadge}
                   </Badge>
-                  <h2 className="text-2xl font-bold sm:text-3xl">{t.heroHeading}</h2>
-                  <p className="text-sm text-emerald-50/90">{t.heroDesc}</p>
+                  <h2 className="text-2xl font-bold sm:text-3xl tracking-tight">{t.heroHeading}</h2>
+                  <p className="text-sm text-emerald-50/90 leading-relaxed">{t.heroDesc}</p>
                 </div>
                 <div className="md:col-span-5 grid grid-cols-2 gap-3">
                   {[
-                    [summary.total, t.statTotal],
-                    [summary.pending + summary.under_review, t.statPending],
-                    [summary.approved, t.statApproved],
-                    [summary.installed, t.statInstalled],
-                  ].map(([val, lbl], i) => (
-                    <div key={i} className="rounded-xl border border-white/20 bg-white/10 p-3 backdrop-blur-xs">
-                      <div className="text-2xl font-bold">{val}</div>
-                      <div className="text-xs text-emerald-50/90">{lbl}</div>
+                    { val: summary.total, lbl: t.statTotal, icon: <ClipboardList className="size-4 text-emerald-200" /> },
+                    { val: summary.pending + summary.under_review, lbl: t.statPending, icon: <Clock className="size-4 text-amber-200" /> },
+                    { val: summary.approved, lbl: t.statApproved, icon: <CheckCircle2 className="size-4 text-sky-200" /> },
+                    { val: summary.installed, lbl: t.statInstalled, icon: <Trash2 className="size-4 text-lime-200" /> },
+                  ].map((s, i) => (
+                    <div key={i} className="rounded-xl border border-white/20 bg-white/10 p-3.5 backdrop-blur-sm">
+                      <div className="flex items-center justify-between">
+                        <div className="text-2xl font-bold">{s.val}</div>
+                        {s.icon}
+                      </div>
+                      <div className="text-xs text-emerald-50/90 mt-0.5">{s.lbl}</div>
                     </div>
                   ))}
                 </div>
