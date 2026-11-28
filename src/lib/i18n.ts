@@ -114,9 +114,14 @@ export const TRANSLATIONS = {
     btnGps: "Use My GPS",
     btnSubmit: "Submit Dustbin Request",
     btnRemovePhoto: "Remove",
-    pinMapTitle: "Interactive Ashta Map — Tap to Drop Pin",
+    pinMapTitle: "Interactive Ashta Map — Tap, Hold & Drag Pin",
     pinMapHint:
-      "Click or drag the green pin anywhere in Ashta, use GPS, or paste a Google/Apple Maps link.",
+      "Click/tap anywhere or click-and-hold & drag the green pin to your exact spot. Switch to Google Maps View anytime to check Ashta shops & landmarks.",
+    modeInteractiveMap: "Interactive Pin Map",
+    modeGoogleRef: "Google Maps Landmarks",
+    googleRefHint:
+      "Live Google Maps reference view showing all Ashta temples, schools, colonies & shop markers. Copy a Google Maps Share link below or switch back to Interactive Pin Map to click & drag the pin.",
+    quickJumpLabel: "Quick Jump:",
     mapStreet: "Street Map",
     mapSat: "Satellite",
     heatmapOn: "Heatmap ON",
@@ -292,9 +297,14 @@ export const TRANSLATIONS = {
     btnGps: "मेरी GPS लोकेशन लें",
     btnSubmit: "डस्टबिन अनुरोध दर्ज करें",
     btnRemovePhoto: "हटाएं",
-    pinMapTitle: "आष्टा इंटरैक्टिव मैप — टैप करके पिन लगाएं",
+    pinMapTitle: "आष्टा इंटरैक्टिव मैप — क्लिक, होल्ड व ड्रैग करके पिन लगाएं",
     pinMapHint:
-      "आष्टा के नक्शे पर कहीं भी क्लिक या ड्रैग करके पिन लगाएं, GPS लें, या Google/Apple Maps लिंक डालें।",
+      "नक्शे पर कहीं भी क्लिक करें या हरी पिन को क्लिक करके होल्ड व मूव करें। आष्टा के मंदिर, दुकान व मोहल्लों के नाम देखने के लिए 'Google Maps लैंडमार्क्स' टैब खोलें।",
+    modeInteractiveMap: "इंटरैक्टिव पिन मैप",
+    modeGoogleRef: "Google Maps लैंडमार्क्स",
+    googleRefHint:
+      "यहाँ असली Google Maps पर आष्टा के सभी मोहल्ले, मंदिर, स्कूल व दुकानों के नाम दिखेंगे। सटीक जगह देखकर Share लिंक नीचे पेस्ट करें या 'इंटरैक्टिव पिन मैप' पर जाकर पिन को होल्ड व ड्रैग करें।",
+    quickJumpLabel: "सीधा जाएं:",
     mapStreet: "स्ट्रीट मैप",
     mapSat: "सैटेलाइट",
     heatmapOn: "हीटमैप चालू",

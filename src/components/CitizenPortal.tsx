@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Crosshair, ExternalLink, MapPin, Search } from "lucide-react";
-import { AshtaMap } from "@/components/AshtaMap";
+import { ASHTA_LANDMARKS, AshtaMap } from "@/components/AshtaMap";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -79,6 +79,7 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
   const [lng, setLng] = useState(ASHTA_CENTER.lng);
 
   const [mapStyle, setMapStyle] = useState<"street" | "satellite">("street");
+  const [mapViewMode, setMapViewMode] = useState<"interactive" | "google_ref">("interactive");
   const [nudgeStep, setNudgeStep] = useState("0.001");
   const [mapLink, setMapLink] = useState("");
   const [linkMsg, setLinkMsg] = useState("");
@@ -377,6 +378,22 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap gap-1.5 rounded-xl bg-white/75 p-1 border border-white/80">
+                <Button
+                  size="sm"
+                  variant={mapViewMode === "interactive" ? "default" : "ghost"}
+                  onClick={() => setMapViewMode("interactive")}
+                >
+                  {t.modeInteractiveMap}
+                </Button>
+                <Button
+                  size="sm"
+                  variant={mapViewMode === "google_ref" ? "default" : "ghost"}
+                  onClick={() => setMapViewMode("google_ref")}
+                >
+                  {t.modeGoogleRef}
+                </Button>
+              </div>
               <div className="flex gap-1.5 rounded-xl bg-white/70 p-1 border border-white/80">
                 <Button size="sm" variant={mapStyle === "street" ? "default" : "ghost"} onClick={() => setMapStyle("street")}>
                   {t.mapStreet}
@@ -384,6 +401,58 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
                 <Button size="sm" variant={mapStyle === "satellite" ? "default" : "ghost"} onClick={() => setMapStyle("satellite")}>
                   {t.mapSat}
                 </Button>
+              </div>
+            </div>
+
+            {mapViewMode === "google_ref" ? (
+              <div className="space-y-2">
+                <p className="text-xs text-emerald-900/80 rounded-xl bg-amber-50/85 border border-amber-200 px-3 py-2">
+                  {t.googleRefHint}
+                </p>
+                <iframe
+                  title="Google Maps Ashta Landmarks"
+                  src={`https://maps.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}&t=${
+                    mapStyle === "satellite" ? "k" : "m"
+                  }&z=16&output=embed`}
+                  className="h-72 w-full rounded-2xl border border-white/80 shadow-inner bg-emerald-50"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              </div>
+            ) : (
+              <AshtaMap
+                mode="picker"
+                mapStyle={mapStyle}
+                heightClass="h-72"
+                lat={lat}
+                lng={lng}
+                onPickLocation={(newLat, newLng) => {
+                  setLat(newLat);
+                  setLng(newLng);
+                  setLinkMsg(`${newLat}, ${newLng}`);
+                }}
+              />
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-xs font-medium text-muted-foreground">{t.quickJumpLabel}</span>
+                {ASHTA_LANDMARKS.map((lm) => (
+                  <Button
+                    key={lm.id}
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="h-7 rounded-full bg-white/80 px-2.5 text-[11px] hover:bg-white"
+                    onClick={() => {
+                      setLat(Number(lm.lat.toFixed(6)));
+                      setLng(Number(lm.lng.toFixed(6)));
+                      setLinkMsg(`${lm.label}: ${lm.lat.toFixed(5)}, ${lm.lng.toFixed(5)}`);
+                    }}
+                  >
+                    {lm.label}
+                  </Button>
+                ))}
               </div>
               <div className="flex gap-1.5">
                 <a href={gMapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-lg border bg-white/80 px-2.5 py-1 text-xs font-medium hover:bg-white">
@@ -394,19 +463,6 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
                 </a>
               </div>
             </div>
-
-            <AshtaMap
-              mode="picker"
-              mapStyle={mapStyle}
-              heightClass="h-72"
-              lat={lat}
-              lng={lng}
-              onPickLocation={(newLat, newLng) => {
-                setLat(newLat);
-                setLng(newLng);
-                setLinkMsg(`${newLat}, ${newLng}`);
-              }}
-            />
 
             <div className="rounded-xl border border-white/80 bg-white/60 p-3 space-y-3">
               <div className="flex items-center justify-between gap-2">
