@@ -146,7 +146,7 @@ export function SwachhApp() {
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      alert(err.error || "Sign in as Official or Creator to export CSV.");
+      alert(err.error || "Sign in as Official or Admin to export CSV.");
       return;
     }
     const blob = await res.blob();
@@ -162,10 +162,10 @@ export function SwachhApp() {
 
   const roleLabel =
     user?.role === "creator"
-      ? "Team Creator"
+      ? t.roleCreatorBadge
       : user?.role === "official"
-      ? "Nagar Palika Official"
-      : "Citizen";
+      ? t.roleOfficialBadge
+      : t.roleCitizenBadge;
 
   return (
     <div className="relative min-h-screen flex flex-col overflow-x-hidden">
@@ -178,29 +178,41 @@ export function SwachhApp() {
 
       {/* Top Navbar */}
       <header className="sticky top-0 z-40 liquid-glass-nav no-print">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-700 to-teal-600 text-white shadow-sm">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2.5 px-4 py-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="flex size-9 sm:size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-700 to-teal-600 text-white shadow-sm">
               <Leaf className="size-5" />
             </div>
-            <div>
-              <h1 className="text-base sm:text-lg font-bold leading-tight text-emerald-950">{t.appTitle}</h1>
-              <p className="text-xs text-muted-foreground">{t.appSubtitle}</p>
+            <div className="min-w-0">
+              <h1 className="text-sm sm:text-lg font-bold leading-tight text-emerald-950 truncate">
+                {t.appTitle}
+              </h1>
+              <p className="text-[11px] sm:text-xs text-muted-foreground truncate">
+                {t.appSubtitle}
+              </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 max-w-full">
             {user && (
               <>
-                <Badge variant="secondary" className="bg-emerald-100/90 text-emerald-900 border border-emerald-200 px-3 py-1 rounded-full">
+                <Badge
+                  variant="secondary"
+                  className="bg-emerald-100/90 text-emerald-900 border border-emerald-200 px-2.5 py-1 rounded-full max-w-[180px] sm:max-w-none truncate"
+                >
                   {user.full_name} · {roleLabel}
                 </Badge>
-                <Button variant="outline" size="sm" className="rounded-lg" onClick={handleLogout}>
+                <Button variant="outline" size="sm" className="rounded-lg h-8" onClick={handleLogout}>
                   <LogOut className="size-3.5 mr-1" /> {t.btnLogout}
                 </Button>
               </>
             )}
-            <Button variant="outline" size="sm" className="rounded-lg bg-white/80" onClick={() => setLang((l) => (l === "en" ? "hi" : "en"))}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-lg bg-white/80 h-8"
+              onClick={() => setLang((l) => (l === "en" ? "hi" : "en"))}
+            >
               <Languages className="size-3.5 mr-1" /> हिन्दी / EN
             </Button>
           </div>
@@ -210,16 +222,16 @@ export function SwachhApp() {
       {/* Nature & Cleanliness Slogan Ribbon */}
       <section className="border-b border-white/60 bg-gradient-to-r from-amber-50/75 via-emerald-50/75 to-lime-50/75 backdrop-blur-md py-2 no-print">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4">
-          <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-emerald-950">
+          <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-emerald-950 min-w-0">
             <Sprout className="size-4 text-emerald-700 shrink-0" />
-            <span>
+            <span className="break-words">
               {lang === "hi" ? currentSlogan.hi : `${currentSlogan.hi}  |  ${currentSlogan.en}`}
             </span>
           </div>
           <Button
             size="sm"
             variant="outline"
-            className="h-7 rounded-full bg-white/85 px-3 text-xs hover:bg-white"
+            className="h-7 rounded-full bg-white/85 px-3 text-xs hover:bg-white shrink-0"
             onClick={() => setSloganIdx((i) => (i + 1) % SLOGANS.length)}
           >
             <Sparkles className="size-3 mr-1 text-emerald-700" />
@@ -229,7 +241,7 @@ export function SwachhApp() {
       </section>
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col">
+      <main className="flex-1 flex flex-col min-w-0">
         {!ready ? (
           <div className="flex-1 grid place-items-center p-12 text-sm text-muted-foreground">
             Loading SwachhSetu Ashta...
@@ -238,14 +250,14 @@ export function SwachhApp() {
           <AuthLanding lang={lang} onAuthenticated={handleAuthenticated} />
         ) : (
           <>
-            <section className="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-800 text-white py-7 no-print">
+            <section className="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-800 text-white py-6 sm:py-7 no-print">
               <div className="mx-auto grid max-w-6xl gap-6 px-4 md:grid-cols-12 items-center">
-                <div className="md:col-span-7 space-y-2">
+                <div className="md:col-span-7 space-y-2 min-w-0">
                   <Badge className="bg-white/15 text-white hover:bg-white/20 border-white/25 rounded-full">
                     {t.landingBadge}
                   </Badge>
-                  <h2 className="text-2xl font-bold sm:text-3xl tracking-tight">{t.heroHeading}</h2>
-                  <p className="text-sm text-emerald-50/90 leading-relaxed">{t.heroDesc}</p>
+                  <h2 className="text-xl font-bold sm:text-3xl tracking-tight">{t.heroHeading}</h2>
+                  <p className="text-xs sm:text-sm text-emerald-50/90 leading-relaxed">{t.heroDesc}</p>
                 </div>
                 <div className="md:col-span-5 grid grid-cols-2 gap-3">
                   {[
@@ -254,7 +266,7 @@ export function SwachhApp() {
                     { val: summary.approved, lbl: t.statApproved, icon: <CheckCircle2 className="size-4 text-sky-200" /> },
                     { val: summary.installed, lbl: t.statInstalled, icon: <Trash2 className="size-4 text-lime-200" /> },
                   ].map((s, i) => (
-                    <div key={i} className="rounded-xl border border-white/20 bg-white/10 p-3.5 backdrop-blur-sm">
+                    <div key={i} className="rounded-xl border border-white/20 bg-white/10 p-3 backdrop-blur-sm">
                       <div className="flex items-center justify-between">
                         <div className="text-2xl font-bold">{s.val}</div>
                         {s.icon}
@@ -266,20 +278,30 @@ export function SwachhApp() {
               </div>
             </section>
 
-            <div className="mx-auto max-w-6xl px-4 py-6">
-              <Tabs value={activeTab} onValueChange={(v) => setActiveTab(String(v))}>
-                <TabsList className="mb-5 flex flex-wrap h-auto gap-1.5 rounded-2xl liquid-glass p-1.5 no-print">
+            <div className="mx-auto w-full max-w-6xl px-4 py-6 min-w-0">
+              <Tabs value={activeTab} onValueChange={(v) => setActiveTab(String(v))} className="min-w-0">
+                <TabsList className="mb-5 flex w-full flex-wrap group-data-horizontal/tabs:h-auto min-h-8 justify-start gap-1.5 rounded-2xl liquid-glass p-1.5 no-print">
                   {(user.role === "citizen" || user.role === "creator") && (
-                    <TabsTrigger value="citizen">{t.tabCitizen}</TabsTrigger>
+                    <TabsTrigger value="citizen" className="flex-none px-3 py-1.5 text-xs sm:text-sm">
+                      {t.tabCitizen}
+                    </TabsTrigger>
                   )}
-                  <TabsTrigger value="hotspots">{t.tabHotspots}</TabsTrigger>
+                  <TabsTrigger value="hotspots" className="flex-none px-3 py-1.5 text-xs sm:text-sm">
+                    {t.tabHotspots}
+                  </TabsTrigger>
                   {user.role === "official" && (
-                    <TabsTrigger value="official">{t.tabOfficial}</TabsTrigger>
+                    <TabsTrigger value="official" className="flex-none px-3 py-1.5 text-xs sm:text-sm">
+                      {t.tabOfficial}
+                    </TabsTrigger>
                   )}
                   {user.role === "creator" && (
-                    <TabsTrigger value="creator">{t.tabCreator}</TabsTrigger>
+                    <TabsTrigger value="creator" className="flex-none px-3 py-1.5 text-xs sm:text-sm">
+                      {t.tabCreator}
+                    </TabsTrigger>
                   )}
-                  <TabsTrigger value="about">{t.tabAbout}</TabsTrigger>
+                  <TabsTrigger value="about" className="flex-none px-3 py-1.5 text-xs sm:text-sm">
+                    {t.tabAbout}
+                  </TabsTrigger>
                 </TabsList>
 
                 {(user.role === "citizen" || user.role === "creator") && (
@@ -329,7 +351,7 @@ export function SwachhApp() {
 
                 <TabsContent value="about">
                   <div className="grid gap-5 md:grid-cols-2">
-                    <Card>
+                    <Card className="liquid-glass rounded-2xl">
                       <CardHeader>
                         <CardTitle>{t.aboutTitle}</CardTitle>
                       </CardHeader>
@@ -344,7 +366,7 @@ export function SwachhApp() {
                         </ul>
                       </CardContent>
                     </Card>
-                    <Card>
+                    <Card className="liquid-glass rounded-2xl">
                       <CardHeader>
                         <CardTitle>{t.aboutTeamTitle}</CardTitle>
                       </CardHeader>
@@ -364,7 +386,7 @@ export function SwachhApp() {
         )}
       </main>
 
-      <footer className="border-t bg-white py-4 text-center text-xs text-muted-foreground no-print">
+      <footer className="border-t border-white/70 bg-white/65 backdrop-blur-md py-4 px-4 text-center text-xs text-muted-foreground no-print">
         {t.footerText}
       </footer>
     </div>

@@ -60,6 +60,8 @@ export function AuthLanding({ lang, onAuthenticated }: AuthLandingProps) {
   const switchMode = (next: AuthMode) => {
     setMode(next);
     setError("");
+    setFullName("");
+    setPhone("");
     setIdentifier("");
     setPassword("");
     setShowPassword(false);
@@ -95,6 +97,7 @@ export function AuthLanding({ lang, onAuthenticated }: AuthLandingProps) {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Authentication failed.");
+      setPassword("");
       onAuthenticated(data.token, data.user);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Authentication failed.");
@@ -105,10 +108,19 @@ export function AuthLanding({ lang, onAuthenticated }: AuthLandingProps) {
 
   const idPlaceholder =
     mode === "creator"
-      ? "e.g. creator, harsh, or anshu"
+      ? t.phIdAdmin
       : mode === "official"
-      ? "e.g. officer"
-      : "e.g. sunita@ashta.in or 9826011223";
+      ? t.phIdOfficial
+      : t.phIdCitizen;
+
+  const subCopy =
+    mode === "citizen_signup"
+      ? t.subCitizenSignup
+      : mode === "citizen_login"
+      ? t.subCitizenLogin
+      : mode === "creator"
+      ? t.subCreator
+      : t.subOfficial;
 
   const ctaLabel =
     mode === "citizen_signup"
@@ -127,60 +139,64 @@ export function AuthLanding({ lang, onAuthenticated }: AuthLandingProps) {
   ];
 
   return (
-    <section className="relative flex flex-1 items-center py-8 sm:py-12">
+    <section className="relative flex flex-1 items-center py-6 sm:py-12">
       <div className="mx-auto w-full max-w-6xl px-4">
         <div className="grid gap-8 lg:grid-cols-12 items-center">
           {/* Left Showcase Column */}
-          <div className="lg:col-span-6 space-y-6">
+          <div className="lg:col-span-6 space-y-5 min-w-0">
             <div className="space-y-3">
               <Badge className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100/90 px-3 py-1 text-xs font-medium text-emerald-900 border border-emerald-300/80 shadow-2xs">
                 <Sparkles className="size-3.5 text-emerald-700" />
                 {t.landingBadge}
               </Badge>
 
-              <h2 className="text-4xl font-extrabold tracking-tight text-emerald-950 sm:text-5xl leading-[1.12]">
+              <h2 className="text-3xl font-extrabold tracking-tight text-emerald-950 sm:text-5xl leading-[1.14]">
                 {t.landingHeadingLine1}{" "}
                 <span className="block bg-gradient-to-r from-emerald-700 via-green-600 to-teal-700 bg-clip-text text-transparent">
                   {t.landingHeadingLine2}
                 </span>
               </h2>
 
-              <p className="max-w-xl text-base leading-relaxed text-emerald-950/70">
+              <p className="max-w-xl text-sm sm:text-base leading-relaxed text-emerald-950/75">
                 {t.landingDesc}
               </p>
             </div>
 
-            {/* Eco Highlight Glass Card */}
             <div className="liquid-card flex items-start gap-4 rounded-2xl p-4">
               <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-600 to-green-500 text-white shadow-sm">
                 <Leaf className="size-5" />
               </div>
               <div>
                 <p className="font-semibold text-emerald-950">{t.natureCallTitle}</p>
-                <p className="text-sm text-emerald-900/70 mt-0.5 leading-snug">
+                <p className="text-sm text-emerald-900/75 mt-0.5 leading-snug">
                   {t.natureCallDesc}
                 </p>
               </div>
             </div>
 
-            {/* 3-Step Visual Workflow + Live Civic Pulse */}
             <div className="liquid-glass rounded-2xl p-4 space-y-4">
-              <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="rounded-xl bg-emerald-50/80 border border-emerald-100 px-2 py-2.5">
-                  <MapPin className="size-4 text-emerald-700 mx-auto mb-1" />
-                  <p className="text-xs font-semibold text-emerald-950">{t.stepPin}</p>
+              <div className="grid grid-cols-3 gap-2 text-center items-stretch">
+                <div className="flex flex-col items-center justify-center rounded-xl bg-emerald-50/85 border border-emerald-100 px-2 py-2.5 min-h-[68px]">
+                  <MapPin className="size-4 text-emerald-700 mb-1 shrink-0" />
+                  <p className="text-[11px] sm:text-xs font-semibold text-emerald-950 leading-tight">
+                    {t.stepPin}
+                  </p>
                 </div>
-                <div className="rounded-xl bg-amber-50/80 border border-amber-100 px-2 py-2.5">
-                  <ThumbsUp className="size-4 text-amber-700 mx-auto mb-1" />
-                  <p className="text-xs font-semibold text-amber-950">{t.stepVote}</p>
+                <div className="flex flex-col items-center justify-center rounded-xl bg-amber-50/85 border border-amber-100 px-2 py-2.5 min-h-[68px]">
+                  <ThumbsUp className="size-4 text-amber-700 mb-1 shrink-0" />
+                  <p className="text-[11px] sm:text-xs font-semibold text-amber-950 leading-tight">
+                    {t.stepVote}
+                  </p>
                 </div>
-                <div className="rounded-xl bg-teal-50/80 border border-teal-100 px-2 py-2.5">
-                  <CheckCircle2 className="size-4 text-teal-700 mx-auto mb-1" />
-                  <p className="text-xs font-semibold text-teal-950">{t.stepInstall}</p>
+                <div className="flex flex-col items-center justify-center rounded-xl bg-teal-50/85 border border-teal-100 px-2 py-2.5 min-h-[68px]">
+                  <CheckCircle2 className="size-4 text-teal-700 mb-1 shrink-0" />
+                  <p className="text-[11px] sm:text-xs font-semibold text-teal-950 leading-tight">
+                    {t.stepInstall}
+                  </p>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between border-t border-emerald-100 pt-3 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-emerald-100 pt-3 text-xs">
                 <span className="inline-flex items-center gap-1.5 font-medium text-emerald-900">
                   <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
                   {t.liveStatsTitle}
@@ -188,11 +204,11 @@ export function AuthLanding({ lang, onAuthenticated }: AuthLandingProps) {
                 <div className="flex items-center gap-3 text-emerald-950/80 font-medium">
                   <span>
                     <strong className="text-emerald-800">{liveStats ? liveStats.total : "—"}</strong>{" "}
-                    Requests
+                    {t.requestsWord}
                   </span>
                   <span>
                     <strong className="text-emerald-800">{liveStats ? liveStats.installed : "—"}</strong>{" "}
-                    Installed
+                    {t.installedWord}
                   </span>
                 </div>
               </div>
@@ -200,23 +216,14 @@ export function AuthLanding({ lang, onAuthenticated }: AuthLandingProps) {
           </div>
 
           {/* Right Auth Card */}
-          <div className="lg:col-span-6">
+          <div className="lg:col-span-6 min-w-0">
             <Card className="liquid-glass rounded-3xl border-white/80">
               <CardHeader className="pb-4">
                 <CardTitle className="text-xl font-bold text-emerald-950">{t.authTitle}</CardTitle>
-                <CardDescription className="text-sm">
-                  {mode === "citizen_signup"
-                    ? "Create a Citizen account to report dump sites and support nearby requests."
-                    : mode === "citizen_login"
-                    ? "Sign in with your registered Citizen email, phone, or ID."
-                    : mode === "creator"
-                    ? "Team Creator access for Harsh Vardhan Singh, Anshu Pal & teammates."
-                    : "Nagar Palika Official portal for municipal dustbin approvals."}
-                </CardDescription>
+                <CardDescription className="text-sm">{subCopy}</CardDescription>
               </CardHeader>
 
               <CardContent className="space-y-4">
-                {/* Modern Segmented Control */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 rounded-xl bg-emerald-50/90 p-1 border border-emerald-200/60">
                   {modeTabs.map((tab) => {
                     const active = mode === tab.id;
@@ -253,12 +260,12 @@ export function AuthLanding({ lang, onAuthenticated }: AuthLandingProps) {
                     <span className="text-amber-950">
                       {mode === "creator" ? (
                         <>
-                          Creator: <code className="font-semibold">creator</code> /{" "}
+                          {t.adminCredsLabel} <code className="font-semibold">creator</code> /{" "}
                           <code className="font-semibold">vitbhopal2026</code>
                         </>
                       ) : (
                         <>
-                          Official: <code className="font-semibold">officer</code> /{" "}
+                          {t.officialCredsLabel} <code className="font-semibold">officer</code> /{" "}
                           <code className="font-semibold">ashta2026</code>
                         </>
                       )}
@@ -269,7 +276,7 @@ export function AuthLanding({ lang, onAuthenticated }: AuthLandingProps) {
                   </div>
                 )}
 
-                <form onSubmit={handleSubmit} className="space-y-3.5">
+                <form key={mode} onSubmit={handleSubmit} className="space-y-3.5" autoComplete="off">
                   {mode === "citizen_signup" && (
                     <div className="grid gap-3 sm:grid-cols-2">
                       <div className="space-y-1.5">
@@ -278,12 +285,12 @@ export function AuthLanding({ lang, onAuthenticated }: AuthLandingProps) {
                         </Label>
                         <Input
                           id="auth-name"
-                          className="h-10 rounded-lg bg-emerald-50/30 focus-visible:bg-white"
+                          className="h-10 rounded-lg bg-white/80 focus-visible:bg-white"
                           required
                           minLength={2}
                           value={fullName}
                           onChange={(e) => setFullName(e.target.value)}
-                          placeholder="e.g. Sunita Sharma"
+                          placeholder={t.phName}
                         />
                       </div>
                       <div className="space-y-1.5">
@@ -293,10 +300,10 @@ export function AuthLanding({ lang, onAuthenticated }: AuthLandingProps) {
                         <Input
                           id="auth-phone"
                           type="tel"
-                          className="h-10 rounded-lg bg-emerald-50/30 focus-visible:bg-white"
+                          className="h-10 rounded-lg bg-white/80 focus-visible:bg-white"
                           value={phone}
                           onChange={(e) => setPhone(e.target.value)}
-                          placeholder="10-digit number"
+                          placeholder={t.phPhone}
                         />
                       </div>
                     </div>
@@ -308,7 +315,9 @@ export function AuthLanding({ lang, onAuthenticated }: AuthLandingProps) {
                     </Label>
                     <Input
                       id="auth-id"
-                      className="h-10 rounded-lg bg-emerald-50/30 focus-visible:bg-white"
+                      name={`swachh_id_${mode}`}
+                      autoComplete="off"
+                      className="h-10 rounded-lg bg-white/80 focus-visible:bg-white"
                       required
                       value={identifier}
                       onChange={(e) => setIdentifier(e.target.value)}
@@ -322,14 +331,16 @@ export function AuthLanding({ lang, onAuthenticated }: AuthLandingProps) {
                         {t.labelPassword}
                       </Label>
                       {mode === "citizen_signup" && (
-                        <span className="text-[11px] text-muted-foreground">Min. 4 characters</span>
+                        <span className="text-[11px] text-muted-foreground">{t.minCharsHint}</span>
                       )}
                     </div>
                     <div className="relative">
                       <Input
                         id="auth-pass"
+                        name={`swachh_pw_${mode}`}
                         type={showPassword ? "text" : "password"}
-                        className="h-10 rounded-lg pr-10 bg-emerald-50/30 focus-visible:bg-white"
+                        autoComplete="new-password"
+                        className="h-10 rounded-lg pr-10 bg-white/80 focus-visible:bg-white"
                         required
                         minLength={4}
                         value={password}
@@ -339,7 +350,7 @@ export function AuthLanding({ lang, onAuthenticated }: AuthLandingProps) {
                       <button
                         type="button"
                         onClick={() => setShowPassword((s) => !s)}
-                        aria-label={showPassword ? "Hide password" : "Show password"}
+                        aria-label={showPassword ? t.hidePassLabel : t.showPassLabel}
                         className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground hover:text-emerald-900 cursor-pointer"
                       >
                         {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
@@ -358,7 +369,7 @@ export function AuthLanding({ lang, onAuthenticated }: AuthLandingProps) {
                     className="liquid-btn-shimmer h-10 w-full rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-800 hover:to-teal-800 text-white font-semibold shadow-md shadow-emerald-900/15 cursor-pointer"
                     disabled={busy}
                   >
-                    <span>{busy ? "Please wait..." : ctaLabel}</span>
+                    <span>{busy ? "..." : ctaLabel}</span>
                     {!busy && <ArrowRight className="size-4 ml-1.5" />}
                   </Button>
                 </form>

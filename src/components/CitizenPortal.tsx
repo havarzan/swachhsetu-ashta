@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { TRANSLATIONS, type Lang } from "@/lib/i18n";
-import type { BinType, DustbinRequest, IssueType, PublicUser, SeverityLevel } from "@/lib/types";
+import type { BinType, DustbinRequest, IssueType, PublicUser, RequestStatus, SeverityLevel } from "@/lib/types";
 
 const ASHTA_CENTER = { lat: 23.0218, lng: 76.7219 };
 
@@ -90,6 +90,36 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
   const [trackCode, setTrackCode] = useState("");
   const [tracked, setTracked] = useState<DustbinRequest | null>(null);
   const [trackErr, setTrackErr] = useState("");
+
+  const issueLabels: Record<IssueType, string> = {
+    open_dump: t.issueOpenDump,
+    no_dustbin: t.issueNoBin,
+    overflowing_bin: t.issueOverflow,
+    damaged_bin: t.issueDamaged,
+  };
+  const binLabels: Record<BinType, string> = {
+    community_large: t.binCommunity,
+    twin_bin: t.binTwin,
+    metal_pole: t.binPole,
+    compost_bin: t.binCompost,
+  };
+  const severityLabels: Record<SeverityLevel, string> = {
+    high: t.sevHigh,
+    medium: t.sevMedium,
+    low: t.sevLow,
+  };
+  const stepLabels: Record<string, string> = {
+    "0.00025": t.stepFine,
+    "0.001": t.stepStreet,
+    "0.003": t.stepArea,
+  };
+  const statusLabels: Record<RequestStatus, string> = {
+    pending: t.stPending,
+    under_review: t.stReview,
+    approved: t.stApproved,
+    installed: t.stInstalled,
+    rejected: t.stRejected,
+  };
 
   const nudge = (dLat: number, dLng: number) => {
     const step = Number(nudgeStep) || 0.001;
@@ -184,8 +214,8 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
   const aMapsUrl = `https://maps.apple.com/?ll=${lat.toFixed(6)},${lng.toFixed(6)}&q=Ashta+Dump+Site`;
 
   return (
-    <div className="grid gap-5 lg:grid-cols-12 items-start">
-      <Card className="lg:col-span-6 liquid-glass rounded-2xl">
+    <div className="grid gap-5 lg:grid-cols-12 items-start min-w-0">
+      <Card className="lg:col-span-6 liquid-glass rounded-2xl min-w-0">
         <CardHeader>
           <CardTitle>{t.formTitle}</CardTitle>
           <CardDescription>{t.formHint}</CardDescription>
@@ -199,18 +229,18 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
               </div>
               <div className="space-y-1">
                 <Label>{t.labelPhone}</Label>
-                <Input type="tel" className="bg-white/80" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="10-digit number" />
+                <Input type="tel" className="bg-white/80" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={t.phPhone} />
               </div>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1">
                 <Label>{t.labelLocality}</Label>
-                <Input required minLength={2} className="bg-white/80" value={locality} onChange={(e) => setLocality(e.target.value)} placeholder="e.g. Bus Stand, Kannod Road" />
+                <Input required minLength={2} className="bg-white/80" value={locality} onChange={(e) => setLocality(e.target.value)} placeholder={t.phLocality} />
               </div>
               <div className="space-y-1">
                 <Label>{t.labelLandmark}</Label>
-                <Input required minLength={3} className="bg-white/80" value={landmark} onChange={(e) => setLandmark(e.target.value)} placeholder="e.g. Near Sabzi Mandi Gate" />
+                <Input required minLength={3} className="bg-white/80" value={landmark} onChange={(e) => setLandmark(e.target.value)} placeholder={t.phLandmark} />
               </div>
             </div>
 
@@ -218,7 +248,9 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
               <div className="space-y-1">
                 <Label>{t.labelIssue}</Label>
                 <Select value={issueType} onValueChange={(v) => v && setIssueType(v as IssueType)}>
-                  <SelectTrigger className="w-full bg-white/80"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="w-full bg-white/80">
+                    <SelectValue>{issueLabels[issueType]}</SelectValue>
+                  </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="open_dump">{t.issueOpenDump}</SelectItem>
                     <SelectItem value="no_dustbin">{t.issueNoBin}</SelectItem>
@@ -230,7 +262,9 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
               <div className="space-y-1">
                 <Label>{t.labelBinType}</Label>
                 <Select value={dustbinType} onValueChange={(v) => v && setDustbinType(v as BinType)}>
-                  <SelectTrigger className="w-full bg-white/80"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="w-full bg-white/80">
+                    <SelectValue>{binLabels[dustbinType]}</SelectValue>
+                  </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="community_large">{t.binCommunity}</SelectItem>
                     <SelectItem value="twin_bin">{t.binTwin}</SelectItem>
@@ -245,7 +279,9 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
               <div className="space-y-1">
                 <Label>{t.labelSeverity}</Label>
                 <Select value={severity} onValueChange={(v) => v && setSeverity(v as SeverityLevel)}>
-                  <SelectTrigger className="w-full bg-white/80"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="w-full bg-white/80">
+                    <SelectValue>{severityLabels[severity]}</SelectValue>
+                  </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="high">{t.sevHigh}</SelectItem>
                     <SelectItem value="medium">{t.sevMedium}</SelectItem>
@@ -272,7 +308,7 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={photoData} alt="Preview" className="h-16 w-24 rounded-lg object-cover border" />
                 <Button type="button" size="sm" variant="outline" onClick={() => setPhotoData("")}>
-                  Remove
+                  {t.btnRemovePhoto}
                 </Button>
               </div>
             )}
@@ -286,14 +322,14 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
                 className="bg-white/80"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Describe trash accumulation, stray cattle hazard, or footfall..."
+                placeholder={t.phDesc}
               />
             </div>
 
             <div className="flex flex-wrap items-end justify-between gap-2 rounded-xl border border-emerald-200/70 bg-white/60 p-3">
-              <div className="space-y-1">
+              <div className="space-y-1 min-w-0">
                 <Label className="text-xs">{t.labelLocation}</Label>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <Input
                     type="number"
                     step="0.000001"
@@ -327,14 +363,14 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
             )}
 
             <Button type="submit" className="liquid-btn-shimmer w-full rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 text-white" disabled={submitting}>
-              {submitting ? "Submitting..." : t.btnSubmit}
+              {submitting ? "..." : t.btnSubmit}
             </Button>
           </form>
         </CardContent>
       </Card>
 
-      <div className="lg:col-span-6 space-y-5">
-        <Card className="liquid-glass rounded-2xl">
+      <div className="lg:col-span-6 space-y-5 min-w-0">
+        <Card className="liquid-glass rounded-2xl min-w-0">
           <CardHeader>
             <CardTitle>{t.pinMapTitle}</CardTitle>
             <CardDescription>{t.pinMapHint}</CardDescription>
@@ -368,7 +404,7 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
               onPickLocation={(newLat, newLng) => {
                 setLat(newLat);
                 setLng(newLng);
-                setLinkMsg(`Pin dropped at ${newLat}, ${newLng}`);
+                setLinkMsg(`${newLat}, ${newLng}`);
               }}
             />
 
@@ -376,7 +412,9 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-semibold">{t.movePinTitle}</span>
                 <Select value={nudgeStep} onValueChange={(v) => v && setNudgeStep(v)}>
-                  <SelectTrigger className="w-36 bg-white"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="w-36 bg-white">
+                    <SelectValue>{stepLabels[nudgeStep]}</SelectValue>
+                  </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="0.00025">{t.stepFine}</SelectItem>
                     <SelectItem value="0.001">{t.stepStreet}</SelectItem>
@@ -418,16 +456,16 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
                   <span />
                 </div>
 
-                <div className="space-y-1">
+                <div className="space-y-1 min-w-0">
                   <Label className="text-xs">{t.pasteLinkLabel}</Label>
                   <div className="flex gap-1.5">
                     <Input
-                      className="bg-white text-xs"
+                      className="bg-white text-xs min-w-0"
                       value={mapLink}
                       onChange={(e) => setMapLink(e.target.value)}
                       placeholder="https://maps.google.com/?q=23.0219,76.7215"
                     />
-                    <Button type="button" size="sm" variant="secondary" onClick={applyLink}>
+                    <Button type="button" size="sm" variant="secondary" className="shrink-0" onClick={applyLink}>
                       {t.btnApplyLink}
                     </Button>
                   </div>
@@ -438,7 +476,7 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
           </CardContent>
         </Card>
 
-        <Card className="liquid-glass rounded-2xl">
+        <Card className="liquid-glass rounded-2xl min-w-0">
           <CardHeader>
             <CardTitle>{t.trackTitle}</CardTitle>
             <CardDescription>{t.trackHint}</CardDescription>
@@ -446,7 +484,7 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
           <CardContent className="space-y-3">
             <form onSubmit={handleTrack} className="flex gap-2">
               <Input className="bg-white/85" value={trackCode} onChange={(e) => setTrackCode(e.target.value)} placeholder="ASHTA-2026-1001" required />
-              <Button type="submit" variant="secondary">
+              <Button type="submit" variant="secondary" className="shrink-0">
                 <Search className="size-4 mr-1" /> {t.btnTrack}
               </Button>
             </form>
@@ -461,7 +499,7 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
               <div className="rounded-xl border bg-white/75 p-3 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-sm">{tracked.tracking_code}</span>
-                  <Badge>{tracked.status}</Badge>
+                  <Badge>{statusLabels[tracked.status] || tracked.status}</Badge>
                 </div>
                 <p className="text-xs text-muted-foreground">
                   {tracked.locality} — {tracked.landmark}
@@ -469,7 +507,7 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
                 <div className="border-l-2 border-emerald-600 pl-3 space-y-2">
                   {(tracked.history || []).map((h, i) => (
                     <div key={i} className="text-xs">
-                      <span className="font-semibold uppercase">{h.new_status}</span>{" "}
+                      <span className="font-semibold">{statusLabels[h.new_status] || h.new_status}</span>{" "}
                       <span className="text-muted-foreground">({h.changed_at})</span>
                       <p>{h.remark}</p>
                     </div>

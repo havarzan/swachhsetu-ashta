@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TRANSLATIONS, type Lang } from "@/lib/i18n";
-import type { DustbinRequest } from "@/lib/types";
+import type { DustbinRequest, RequestStatus } from "@/lib/types";
 
 interface HotspotsPortalProps {
   lang: Lang;
@@ -38,6 +38,15 @@ export function HotspotsPortal({
   const [focused, setFocused] = useState<DustbinRequest | null>(null);
   const [votingId, setVotingId] = useState<number | null>(null);
 
+  const statusLabels: Record<string, string> = {
+    all: t.allStatuses,
+    pending: t.stPending,
+    under_review: t.stReview,
+    approved: t.stApproved,
+    installed: t.stInstalled,
+    rejected: t.stRejected,
+  };
+
   const handleVote = async (id: number) => {
     setVotingId(id);
     try {
@@ -59,17 +68,21 @@ export function HotspotsPortal({
     }
   };
 
+  const currentStatusKey = (statusFilter || "all") as RequestStatus | "all";
+
   return (
-    <div className="space-y-5">
-      <Card className="liquid-glass rounded-2xl">
+    <div className="space-y-5 min-w-0">
+      <Card className="liquid-glass rounded-2xl min-w-0">
         <CardHeader className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div>
             <CardTitle>{t.hotspotTitle}</CardTitle>
             <CardDescription>{t.hotspotHint}</CardDescription>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Select value={statusFilter || "all"} onValueChange={(v) => onStatusChange(v === "all" || !v ? "" : v)}>
-              <SelectTrigger className="w-44 bg-white/85"><SelectValue /></SelectTrigger>
+            <Select value={currentStatusKey} onValueChange={(v) => onStatusChange(v === "all" || !v ? "" : v)}>
+              <SelectTrigger className="w-44 bg-white/85">
+                <SelectValue>{statusLabels[currentStatusKey]}</SelectValue>
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">{t.allStatuses}</SelectItem>
                 <SelectItem value="pending">{t.stPending}</SelectItem>
@@ -81,10 +94,10 @@ export function HotspotsPortal({
             </Select>
             <Input
               type="search"
-              className="w-56 bg-white/85"
+              className="w-full sm:w-56 bg-white/85"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search area, landmark or ID..."
+              placeholder={t.phSearch}
             />
           </div>
         </CardHeader>
@@ -130,7 +143,7 @@ export function HotspotsPortal({
           <AshtaMap
             mode="hotspots"
             mapStyle={mapStyle}
-            heightClass="h-[420px]"
+            heightClass="h-[360px] sm:h-[420px]"
             requests={requests}
             showHeatmap={showHeatmap}
             focusedRequest={focused}
@@ -141,7 +154,7 @@ export function HotspotsPortal({
       {requests.length === 0 ? (
         <Card className="liquid-glass rounded-2xl">
           <CardContent className="py-8 text-center text-sm text-muted-foreground">
-            No dustbin requests submitted yet.
+            {t.emptyRequests}
           </CardContent>
         </Card>
       ) : (
@@ -151,7 +164,9 @@ export function HotspotsPortal({
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold text-sm">{item.tracking_code}</span>
-                  <Badge variant={item.status === "installed" ? "default" : "secondary"}>{item.status}</Badge>
+                  <Badge variant={item.status === "installed" ? "default" : "secondary"}>
+                    {statusLabels[item.status] || item.status}
+                  </Badge>
                 </div>
                 <CardTitle className="text-base">{item.locality}</CardTitle>
                 <CardDescription>{item.landmark}</CardDescription>

@@ -45,11 +45,9 @@ interface AshtaMapProps {
   mode: "picker" | "hotspots";
   mapStyle: "street" | "satellite";
   heightClass?: string;
-  // Picker mode props
   lat?: number;
   lng?: number;
   onPickLocation?: (lat: number, lng: number) => void;
-  // Hotspots mode props
   requests?: DustbinRequest[];
   showHeatmap?: boolean;
   focusedRequest?: DustbinRequest | null;
@@ -77,13 +75,14 @@ export function AshtaMap({
     onPickRef.current = onPickLocation;
   }, [onPickLocation]);
 
-  // Initialize MapLibre instance once
   useEffect(() => {
     let cancelled = false;
+    let resizeObs: ResizeObserver | null = null;
 
     async function init() {
       const ml = await import("maplibre-gl");
       if (cancelled || !containerRef.current) return;
+      ml.setWorkerUrl("/maplibre-gl-worker.js");
       mlRef.current = ml;
 
       const initialCenter: [number, number] =
@@ -100,7 +99,8 @@ export function AshtaMap({
               type: "raster",
               tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
               tileSize: 256,
-              attribution: "&copy; OpenStreetMap contributors",
+              maxzoom: 19,
+              attribution: "&copy; OpenStreetMap",
             },
             "esri-satellite": {
               type: "raster",
@@ -108,6 +108,7 @@ export function AshtaMap({
                 "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
               ],
               tileSize: 256,
+              maxzoom: 17,
               attribution: "&copy; Esri World Imagery",
             },
           },
@@ -130,8 +131,14 @@ export function AshtaMap({
 
       map.addControl(new ml.NavigationControl({ showCompass: false }), "top-right");
 
+      resizeObs = new ResizeObserver(() => {
+        map.resize();
+      });
+      resizeObs.observe(containerRef.current);
+
       map.on("load", () => {
         if (cancelled) return;
+        map.resize();
 
         if (mode === "picker") {
           const marker = new ml.Marker({ color: "#15803d", draggable: true })
@@ -206,6 +213,7 @@ export function AshtaMap({
 
     return () => {
       cancelled = true;
+      resizeObs?.disconnect();
       hotspotMarkersRef.current.forEach((m) => m.remove());
       hotspotMarkersRef.current = [];
       pickerMarkerRef.current?.remove();
@@ -216,27 +224,37 @@ export function AshtaMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
 
-  // Toggle Street / Satellite seamlessly without wiping markers or heatmap
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !map.isStyleLoaded()) return;
-    if (map.getLayer("osm-street-layer")) {
-      map.setLayoutProperty(
-        "osm-street-layer",
-        "visibility",
-        mapStyle === "street" ? "visible" : "none"
-      );
-    }
-    if (map.getLayer("esri-sat-layer")) {
-      map.setLayoutProperty(
-        "esri-sat-layer",
-        "visibility",
-        mapStyle === "satellite" ? "visible" : "none"
-      );
+    if (!map) return;
+
+    const applyLayerVisibility = () => {
+      if (map.getLayer("osm-street-layer")) {
+        map.setLayoutProperty(
+          "osm-street-layer",
+          "visibility",
+          mapStyle === "street" ? "visible" : "none"
+        );
+      }
+      if (map.getLayer("esri-sat-layer")) {
+        map.setLayoutProperty(
+          "esri-sat-layer",
+          "visibility",
+          mapStyle === "satellite" ? "visible" : "none"
+        );
+      }
+      if (mapStyle === "satellite" && map.getZoom() > 17) {
+        map.setZoom(17);
+      }
+    };
+
+    if (map.isStyleLoaded()) {
+      applyLayerVisibility();
+    } else {
+      map.once("load", applyLayerVisibility);
     }
   }, [mapStyle]);
 
-  // Sync Picker marker when coordinates change via GPS, arrow pad, or Maps link
   useEffect(() => {
     if (mode !== "picker") return;
     const map = mapRef.current;
@@ -253,7 +271,6 @@ export function AshtaMap({
     }
   }, [mode, lat, lng]);
 
-  // Sync Hotspot markers and GeoJSON Heatmap source
   useEffect(() => {
     if (mode !== "hotspots") return;
     const map = mapRef.current;
@@ -323,12 +340,11 @@ export function AshtaMap({
     }
   }, [mode, requests, showHeatmap]);
 
-  // Smooth flyTo when user clicks "View on Map" on a card
   useEffect(() => {
     if (mode !== "hotspots" || !focusedRequest || !mapRef.current) return;
     mapRef.current.flyTo({
       center: [focusedRequest.longitude, focusedRequest.latitude],
-      zoom: 16.5,
+      zoom: 16.2,
       speed: 1.4,
     });
   }, [mode, focusedRequest]);
