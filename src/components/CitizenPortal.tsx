@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Crosshair, ExternalLink, MapPin, Search } from "lucide-react";
-import { ASHTA_LANDMARKS, AshtaMap } from "@/components/AshtaMap";
+import { ExternalLink, MapPin, Search } from "lucide-react";
+import { AshtaMap } from "@/components/AshtaMap";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -79,8 +79,7 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
   const [lng, setLng] = useState(ASHTA_CENTER.lng);
 
   const [mapStyle, setMapStyle] = useState<"street" | "satellite">("street");
-  const [mapViewMode, setMapViewMode] = useState<"interactive" | "google_ref">("interactive");
-  const [nudgeStep, setNudgeStep] = useState("0.001");
+  const [mapViewMode, setMapViewMode] = useState<"google_ref" | "interactive">("google_ref");
   const [mapLink, setMapLink] = useState("");
   const [linkMsg, setLinkMsg] = useState("");
 
@@ -109,23 +108,12 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
     medium: t.sevMedium,
     low: t.sevLow,
   };
-  const stepLabels: Record<string, string> = {
-    "0.00025": t.stepFine,
-    "0.001": t.stepStreet,
-    "0.003": t.stepArea,
-  };
   const statusLabels: Record<RequestStatus, string> = {
     pending: t.stPending,
     under_review: t.stReview,
     approved: t.stApproved,
     installed: t.stInstalled,
     rejected: t.stRejected,
-  };
-
-  const nudge = (dLat: number, dLng: number) => {
-    const step = Number(nudgeStep) || 0.001;
-    setLat((prev) => Number((prev + dLat * step).toFixed(6)));
-    setLng((prev) => Number((prev + dLng * step).toFixed(6)));
   };
 
   const applyLink = () => {
@@ -380,25 +368,27 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap gap-1.5 rounded-xl bg-white/75 p-1 border border-white/80">
                 <Button
-                  size="sm"
-                  variant={mapViewMode === "interactive" ? "default" : "ghost"}
-                  onClick={() => setMapViewMode("interactive")}
-                >
-                  {t.modeInteractiveMap}
-                </Button>
-                <Button
+                  type="button"
                   size="sm"
                   variant={mapViewMode === "google_ref" ? "default" : "ghost"}
                   onClick={() => setMapViewMode("google_ref")}
                 >
                   {t.modeGoogleRef}
                 </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={mapViewMode === "interactive" ? "default" : "ghost"}
+                  onClick={() => setMapViewMode("interactive")}
+                >
+                  {t.modeInteractiveMap}
+                </Button>
               </div>
               <div className="flex gap-1.5 rounded-xl bg-white/70 p-1 border border-white/80">
-                <Button size="sm" variant={mapStyle === "street" ? "default" : "ghost"} onClick={() => setMapStyle("street")}>
+                <Button type="button" size="sm" variant={mapStyle === "street" ? "default" : "ghost"} onClick={() => setMapStyle("street")}>
                   {t.mapStreet}
                 </Button>
-                <Button size="sm" variant={mapStyle === "satellite" ? "default" : "ghost"} onClick={() => setMapStyle("satellite")}>
+                <Button type="button" size="sm" variant={mapStyle === "satellite" ? "default" : "ghost"} onClick={() => setMapStyle("satellite")}>
                   {t.mapSat}
                 </Button>
               </div>
@@ -434,100 +424,30 @@ export function CitizenPortal({ lang, token, user, onCreated }: CitizenPortalPro
               />
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-xs font-medium text-muted-foreground">{t.quickJumpLabel}</span>
-                {ASHTA_LANDMARKS.map((lm) => (
-                  <Button
-                    key={lm.id}
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    className="h-7 rounded-full bg-white/80 px-2.5 text-[11px] hover:bg-white"
-                    onClick={() => {
-                      setLat(Number(lm.lat.toFixed(6)));
-                      setLng(Number(lm.lng.toFixed(6)));
-                      setLinkMsg(`${lm.label}: ${lm.lat.toFixed(5)}, ${lm.lng.toFixed(5)}`);
-                    }}
-                  >
-                    {lm.label}
-                  </Button>
-                ))}
+            <div className="rounded-xl border border-white/80 bg-white/60 p-3 space-y-2 min-w-0">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Label className="text-xs font-medium">{t.pasteLinkLabel}</Label>
+                <div className="flex gap-1.5">
+                  <a href={gMapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-lg border bg-white/85 px-2.5 py-1 text-xs font-medium hover:bg-white">
+                    {t.openGoogle} <ExternalLink className="size-3" />
+                  </a>
+                  <a href={aMapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-lg border bg-white/85 px-2.5 py-1 text-xs font-medium hover:bg-white">
+                    {t.openApple} <ExternalLink className="size-3" />
+                  </a>
+                </div>
               </div>
               <div className="flex gap-1.5">
-                <a href={gMapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-lg border bg-white/80 px-2.5 py-1 text-xs font-medium hover:bg-white">
-                  {t.openGoogle} <ExternalLink className="size-3" />
-                </a>
-                <a href={aMapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-lg border bg-white/80 px-2.5 py-1 text-xs font-medium hover:bg-white">
-                  {t.openApple} <ExternalLink className="size-3" />
-                </a>
+                <Input
+                  className="bg-white text-xs min-w-0"
+                  value={mapLink}
+                  onChange={(e) => setMapLink(e.target.value)}
+                  placeholder="https://maps.google.com/?q=23.0219,76.7215"
+                />
+                <Button type="button" size="sm" variant="secondary" className="shrink-0" onClick={applyLink}>
+                  {t.btnApplyLink}
+                </Button>
               </div>
-            </div>
-
-            <div className="rounded-xl border border-white/80 bg-white/60 p-3 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-semibold">{t.movePinTitle}</span>
-                <Select value={nudgeStep} onValueChange={(v) => v && setNudgeStep(v)}>
-                  <SelectTrigger className="w-36 bg-white">
-                    <SelectValue>{stepLabels[nudgeStep]}</SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="0.00025">{t.stepFine}</SelectItem>
-                    <SelectItem value="0.001">{t.stepStreet}</SelectItem>
-                    <SelectItem value="0.003">{t.stepArea}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-[auto_1fr] items-center">
-                <div className="grid grid-cols-3 gap-1 w-32">
-                  <span />
-                  <Button type="button" size="sm" variant="outline" className="bg-white" onClick={() => nudge(1, 0)} title="North">
-                    <ArrowUp className="size-3.5" />
-                  </Button>
-                  <span />
-                  <Button type="button" size="sm" variant="outline" className="bg-white" onClick={() => nudge(0, -1)} title="West">
-                    <ArrowLeft className="size-3.5" />
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    className="bg-white"
-                    onClick={() => {
-                      setLat(ASHTA_CENTER.lat);
-                      setLng(ASHTA_CENTER.lng);
-                    }}
-                    title="Reset Ashta Center"
-                  >
-                    <Crosshair className="size-3.5" />
-                  </Button>
-                  <Button type="button" size="sm" variant="outline" className="bg-white" onClick={() => nudge(0, 1)} title="East">
-                    <ArrowRight className="size-3.5" />
-                  </Button>
-                  <span />
-                  <Button type="button" size="sm" variant="outline" className="bg-white" onClick={() => nudge(-1, 0)} title="South">
-                    <ArrowDown className="size-3.5" />
-                  </Button>
-                  <span />
-                </div>
-
-                <div className="space-y-1 min-w-0">
-                  <Label className="text-xs">{t.pasteLinkLabel}</Label>
-                  <div className="flex gap-1.5">
-                    <Input
-                      className="bg-white text-xs min-w-0"
-                      value={mapLink}
-                      onChange={(e) => setMapLink(e.target.value)}
-                      placeholder="https://maps.google.com/?q=23.0219,76.7215"
-                    />
-                    <Button type="button" size="sm" variant="secondary" className="shrink-0" onClick={applyLink}>
-                      {t.btnApplyLink}
-                    </Button>
-                  </div>
-                  {linkMsg && <p className="text-xs text-muted-foreground">{linkMsg}</p>}
-                </div>
-              </div>
+              {linkMsg && <p className="text-xs text-muted-foreground">{linkMsg}</p>}
             </div>
           </CardContent>
         </Card>
